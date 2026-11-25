@@ -86,7 +86,7 @@ fn a_stacked_field_keeps_its_height_and_its_control_its_place_whatever_it_says()
 #[test]
 fn a_row_field_keeps_its_height_and_its_control_its_place_whatever_it_says() {
     let mut f = Frames::new();
-    let mut run = |f: &mut Frames, line: Option<(&'static str, bool)>| {
+    let run = |f: &mut Frames, line: Option<(&'static str, bool)>| {
         let mut got = (Rect::NOTHING, 0.0);
         let mut out = egui::FullOutput::default();
         for _ in 0..3 {

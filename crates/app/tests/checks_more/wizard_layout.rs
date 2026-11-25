@@ -25,10 +25,6 @@ fn english<R>(body: impl FnOnce() -> R) -> R {
     body()
 }
 
-fn some_anchor() -> app::key::Address {
-    app::key::Address([0x5d; 20])
-}
-
 type Seen = (String, Rect, Rect);
 
 fn texts_in(shapes: &[egui::epaint::ClippedShape]) -> Vec<Seen> {
@@ -99,10 +95,6 @@ fn esc() -> Vec<(f64, Vec<Event>)> {
 }
 
 const SETTLE: usize = 5;
-
-fn inside(inner: Rect, outer: Rect) -> bool {
-    inner.min.x >= outer.min.x - 0.5 && inner.max.x <= outer.max.x + 0.5 && inner.min.y >= outer.min.y - 0.5 && inner.max.y <= outer.max.y + 0.5
-}
 
 #[test]
 fn at_the_least_width_the_wizards_back_key_does_not_cross_the_steps_own_keys() {

@@ -5,20 +5,6 @@ impl Win {
         crate::home::landing(given).is_ok()
     }
 
-    pub(super) fn place_row(ui: &mut egui::Ui, label: Key, slot: &mut String) {
-        let asked = path_row(ui, t(label), slot, t(Key::PickFolder), t(Key::PickNone));
-        if let Some(p) = path_answer(ui.ctx(), ui.id().with(("eravon-place-row", label as u32)), asked, crate::platform::Pick::Folder) {
-            *slot = p;
-        }
-    }
-
-}
-
-pub(super) fn head_tail(a: &str) -> String {
-    if a.len() <= 12 {
-        return a.to_string();
-    }
-    format!("{}\u{2026}{}", &a[..6], &a[a.len() - 4..])
 }
 
 pub(super) fn appearance_label(a: &str) -> &'static str {
@@ -34,22 +20,6 @@ pub(super) fn cli_anchor_label(c: crate::machine::CliAnchor) -> Key {
         crate::machine::CliAnchor::Send => Key::CliAnchorSend,
         crate::machine::CliAnchor::Queue => Key::CliAnchorQueue,
     }
-}
-
-pub(super) fn proxy_label(c: &str) -> String {
-    match c {
-        crate::machine::proxy::SYSTEM => t(Key::ProxySystem).to_string(),
-        crate::machine::proxy::NONE => t(Key::ProxyOff).to_string(),
-        other => other.to_string(),
-    }
-}
-
-pub(super) fn hm_of(secs: u64) -> String {
-    crate::when::when(secs).chars().skip(11).take(5).collect()
-}
-
-pub(super) fn hhmm_of(secs: u64) -> String {
-    crate::when::short(secs)
 }
 
 pub(super) fn joined(words: &[crate::secret::Secret]) -> crate::secret::Secret {

@@ -162,14 +162,6 @@ fn detail_rows<'a>(ui: &egui::Ui, rows: &[(&'a str, Val)]) -> (Vec<(&'a str, car
     (detail, widest)
 }
 
-pub(super) fn hint(ui: &mut egui::Ui, s: &str) {
-    states::hint(ui, s);
-}
-
-pub(super) fn card_title(ui: &mut egui::Ui, s: &str) {
-    card::card_title(ui, s);
-}
-
 impl Win {
     pub(super) fn phase_of(&self, k: crate::task::Kind) -> Phase {
         if self.shell.tasks.in_flight(k) {
@@ -181,10 +173,6 @@ impl Win {
             None => Phase::Idle,
         }
         .now(self.ux.now)
-    }
-
-    pub(super) fn long_key(&self, ui: &mut egui::Ui, text: &str, role: Role, enabled: bool, k: crate::task::Kind) -> bool {
-        key::show(ui, key::Key::new(text, role).enabled(enabled).phase(self.phase_of(k))).clicked()
     }
 
     pub(super) fn stage_line(&self, ui: &mut egui::Ui, k: crate::task::Kind) {
@@ -265,7 +253,6 @@ pub(super) fn today_of(now_secs: u64) -> datepick::Day {
     datepick::parse(&crate::when::day(now_secs)).unwrap_or((1970, 1, 1))
 }
 
-pub(super) const PICK_W: f32 = 360.0;
 pub(super) const PICK_WIDE_W: f32 = 560.0;
 
 pub(super) fn date_pair(ui: &mut egui::Ui, id: &str, range: &mut (String, String), now_secs: u64) {
@@ -296,11 +283,6 @@ pub(super) fn search_row(ui: &mut egui::Ui, id: &str, query: &mut String, hint: 
             date_pair(ui, id, range, now_secs);
         });
     }
-}
-
-pub(super) fn matches(query: &str, fields: &[&str]) -> bool {
-    let q = query.trim().to_lowercase();
-    q.is_empty() || fields.iter().any(|f| f.to_lowercase().contains(&q))
 }
 
 fn boxed_cell<R>(ui: &mut egui::Ui, salt: &str, w: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> (R, egui::Rect) {
@@ -380,23 +362,21 @@ pub(super) fn still_needs(items: &[(bool, Key)]) -> String {
     }
 }
 
-pub(super) fn rot_back_key(ui: &mut egui::Ui, backed: &mut bool) -> bool {
-    *backed = true;
-    key::key(ui, t(Key::CfBack), Role::Secondary, true).clicked()
-}
-
 pub(super) fn foot_left(ui: &mut egui::Ui, text: &str) -> bool {
     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| key::key(ui, text, Role::Secondary, true).clicked()).inner
 }
 
+#[cfg(test)]
 pub(super) fn eth_cap(wei: u128) -> String {
     eth_digits(wei, true)
 }
 
+#[cfg(test)]
 pub(super) fn eth_held(wei: u128) -> String {
     eth_digits(wei, false)
 }
 
+#[cfg(test)]
 fn eth_digits(wei: u128, up: bool) -> String {
     const WEI_DECIMALS: u32 = 18;
     if wei == 0 {
@@ -515,19 +495,3 @@ mod amounts {
     }
 }
 
-pub(super) fn kept<K: std::hash::Hash, V: Send + Sync + 'static>(ctx: &egui::Context, moved: u64, salt: &'static str, key: K, make: impl FnOnce() -> V) -> (std::sync::Arc<V>, u64) {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    (moved, salt, crate::lang::lang() as u8, crate::when::zone() as u8).hash(&mut h);
-    key.hash(&mut h);
-    let k = h.finish();
-    let id = egui::Id::new(("eravon-kept", salt));
-    if let Some((held, v)) = ctx.data(|d| d.get_temp::<(u64, std::sync::Arc<V>)>(id)) {
-        if held == k {
-            return (v, k);
-        }
-    }
-    let v = std::sync::Arc::new(make());
-    ctx.data_mut(|d| d.insert_temp(id, (k, v.clone())));
-    (v, k)
-}

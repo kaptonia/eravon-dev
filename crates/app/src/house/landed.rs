@@ -192,9 +192,8 @@ pub(crate) fn land(sh: &mut Shell, kind: Kind, got: Landed, stale: bool, fl: Fly
             }
             let mut g = *g;
             let read = g.read;
-            let mut ok = failed.is_none();
+            let ok = failed.is_none();
             let kept = ok && g.got.said.as_ref().is_none_or(|s| s.tone != Tone::Bad);
-            ok = ok && g.got.said.as_ref().is_none_or(|s| s.tone == Tone::Ok);
             match origin_keeps(&mut g.got.said) {
                 Some(s) => sh.desk.slot_toast("goods", read, toast_of(&s)),
                 None => sh.desk.slot_ok("goods", read),

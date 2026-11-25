@@ -42,8 +42,8 @@ fn value_rows(text: &str, mark: bool, width: f32) -> Vec<String> {
     let ctx = dressed();
     let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1180.0, 800.0))), time: Some(0.1), ..Default::default() };
     let v = if mark { Val::Mark(eravon_ui::mark::Mark::Warn, text.to_string()) } else { Val::text(text) };
-    let out = ctx.run(input, |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    let out = ctx.run_ui(input, |root| {
+        egui::CentralPanel::default().show_inside(root, |ui| {
             ui.allocate_ui(egui::vec2(width, 600.0), |ui| eravon_ui::width::body(ui, |ui| eravon_ui::kv::kv(ui, &[("Chain reading", v.clone())])));
         });
     });

@@ -674,11 +674,10 @@ mod tests {
         let _ = crate::fonts::install(&ctx, &crate::fonts::Found::none());
         let tools = ["h", "b", "i", "l", "n", "q", "c"];
         let mut src = String::from("ab");
-        let mut frame = |events: Vec<egui::Event>, src: &mut String| {
+        let frame = |events: Vec<egui::Event>, src: &mut String| {
             let raw = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
-            let _ = ctx.run_ui(raw, |ui| {
-                let ctx = &ui.ctx().clone();
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let _ = ctx.run_ui(raw, |root| {
+                egui::CentralPanel::default().show_inside(root, |ui| {
                     let id = ui.make_persistent_id((ID_HEAD, "ime"));
                     ui.memory_mut(|m| m.request_focus(id));
                     md_editor(ui, "ime", src, tools, 200.0, |_| {});
@@ -702,9 +701,8 @@ mod tests {
         let tools = ["h", "b", "i", "l", "n", "q", "c"];
         let raw = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
         let mut id = None;
-        let out = ctx.run_ui(raw, |ui| {
-            let ctx = &ui.ctx().clone();
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let out = ctx.run_ui(raw, |root| {
+            egui::CentralPanel::default().show_inside(root, |ui| {
                 let edit = ui.make_persistent_id((ID_HEAD, "b471"));
                 ui.memory_mut(|m| m.request_focus(edit));
                 if let Some((a, b)) = set {

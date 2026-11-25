@@ -1018,9 +1018,8 @@ mod held_editor_tests {
 
     fn frame(ctx: &egui::Context, d: &mut Draft, events: Vec<egui::Event>, set: Option<(usize, usize)>) {
         let raw = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(crate::window::W, crate::window::H))), ..Default::default() };
-        let _ = ctx.run_ui(raw, |ui| {
-            let ctx = &ui.ctx().clone();
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let _ = ctx.run_ui(raw, |root| {
+            egui::CentralPanel::default().show_inside(root, |ui| {
                 let edit = ui.make_persistent_id((eravon_ui::mdedit::ID_HEAD, ID));
                 ui.memory_mut(|m| m.request_focus(edit));
                 if let Some((a, b)) = set {

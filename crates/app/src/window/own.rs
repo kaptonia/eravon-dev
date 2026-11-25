@@ -56,18 +56,12 @@ impl Win {
 }
 
 impl Win {
-    pub(super) fn own_rang(&mut self) -> Vec<String> {
-        Vec::new()
-    }
 
     pub(super) fn own_card_more(&self, seat: crate::roles::Role) -> Option<String> {
         let _ = seat;
         self.house_gas_line()
     }
 
-    pub(super) fn own_recount(&mut self) -> bool {
-        false
-    }
 }
 
 pub(super) const APP_ID: &str = "eravon-desk";

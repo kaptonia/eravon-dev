@@ -158,7 +158,6 @@ pub struct Opening {
     lock: Option<crate::lock::Lock>,
     mode: crate::lock::Mode,
     read: crate::shell::Hydrated,
-    writes: bool,
 }
 
 impl Opening {
@@ -199,11 +198,11 @@ pub(super) fn opening(root: &str, pointer: bool, ask: &OpeningAsk) -> Result<Ope
     if writes {
         crate::home::sweep_temps(home.root());
     }
-    Ok(Opening { home, lock, mode, read, writes })
+    Ok(Opening { home, lock, mode, read })
 }
 
 pub(super) fn opened(shell: &mut Shell, o: Opening) -> crate::lock::Mode {
-    let Opening { home, lock, mode, read, writes: _ } = o;
+    let Opening { home, lock, mode, read } = o;
     shell.source_changed(crate::shell::Source::Home);
     shell.install(read);
     shell.home = Some(home);

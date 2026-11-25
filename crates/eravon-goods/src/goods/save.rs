@@ -863,8 +863,6 @@ mod post_gate_tests {
 
 #[cfg(test)]
 mod cell_tests {
-    use super::*;
-
     #[test]
     fn no_single_item_read_or_write_names_the_current_keys_cell() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

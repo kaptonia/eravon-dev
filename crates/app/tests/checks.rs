@@ -644,29 +644,6 @@ fn the_lock_is_the_kernels_and_nothing_deletes_it() {
     }
 }
 
-fn walk_strings(v: &eravon::json::Value, f: &mut impl FnMut(&str, &str)) {
-    match v {
-        eravon::json::Value::Obj(m) => {
-            for (k, x) in m {
-                match x {
-                    eravon::json::Value::Str(s) => f(k, s),
-                    other => walk_strings(other, f),
-                }
-            }
-        }
-        eravon::json::Value::Arr(xs) => {
-            for x in xs {
-                match x {
-                    eravon::json::Value::Str(s) => f("", s),
-                    other => walk_strings(other, f),
-                }
-            }
-        }
-        _ => {}
-    }
-}
-
-
 #[test]
 fn the_way_out_of_an_empty_locked_box_and_the_key_that_offers_it_ask_one_question() {
     let keybox = read_crate_file("eravon-seal", "keybox.rs").expect("读不出封存层 keybox.rs");
@@ -912,8 +889,6 @@ fn the_shipped_app_starts_no_child_process_at_all() {
     }
 }
 
-
-
 #[test]
 fn every_page_has_a_name_in_both_languages_and_an_icon() {
     use app::shell::Page;
@@ -931,16 +906,6 @@ fn every_page_has_a_name_in_both_languages_and_an_icon() {
     assert_eq!(keys.len(), n, "两页共用一个名");
     assert!(app::lang::trouble().is_empty(), "{:?}", app::lang::trouble());
 }
-
-
-const ZLIB_SAMPLE: &str = "78daabcacc4e2ccacfd33754a81a650d02d652df5312aa06bb65738575ee5d53aed6bb29675f247f5ab250dc65ca354f9bb9312609fb0c15e432ffdd5af0eec5ce99f531359a33ffae7f3a59d5e65ac87adf5fd745d417acdbfcefa5b27ed72745f9794f261eddc8fd666b98f51fb9fcc94e75a74ffcd30c7d7ab6cfed4edf95ed87ca7cb5a27ccbcad97ec4b64d60f2bab677b183f4cb13a7cf9c34fd76563e5129eb61b0c53a2913065fe35dbc2a59077c1a37eefa6467fdf3ddd7eff3b53d4dd6b77f0de2cedce9cd3b43af7577e8b6a21545c955674bd2fe6ce3e3ebffd892bce1c9a65d9a0526251f52d6647c67f8ba41dbf658da97e87bab744ebd3dab1d18eec8e7fbceebd3667f672e7613f77bc9397c0d3953ab97b55c7396dffaeaba932fe7c358269f088f4fb6f2cbbe9bc9d627f68a1a3de75378b42cadf7f997ba96f4a76e57ed4e3c5aa85a7d3b3bb1a0243f2f335161940164000050688899";
-
-
-
-
-
-
-
 
 #[test]
 fn the_two_seats_carry_the_prototype_rails() {
@@ -964,7 +929,6 @@ fn the_two_seats_carry_the_prototype_rails() {
     assert_eq!(shape(Role::Author), own(want_author));
     assert_eq!(shape(Role::Grantee), own(want_grantee));
 }
-
 
 #[test]
 fn every_alias_name_resolves_to_a_place() {
@@ -1271,13 +1235,6 @@ fn rpc_node(answer: fn(&str) -> Option<String>) -> String {
     url
 }
 
-fn test_pin() -> String {
-    eravon::hexfmt::encode(&eravon::cryptox::keccak256(&[0x60]))
-}
-
-
-
-
 #[test]
 fn the_send_card_says_when_its_cap_is_the_fallback() {
     use eravon_chain::send::Fees;
@@ -1371,10 +1328,6 @@ fn a_keystore_of_the_wrong_shape_is_said_as_that_before_any_work() {
     assert!(app::keystore::decrypt_typed(&ks.json, &at_cap).err().map(|f| f.said().starts_with("BAD_PASSWORD")).unwrap_or(false), "at the cap: read, and wrong");
 }
 
-
-
-
-
 #[test]
 fn a_second_take_of_a_home_reads_and_the_next_after_release_writes() {
     vault_open();
@@ -1389,9 +1342,6 @@ fn a_second_take_of_a_home_reads_and_the_next_after_release_writes() {
     assert_eq!(app::lock::take(&home).expect("放手后再取").mode(), app::lock::Mode::Writer);
     let _ = std::fs::remove_dir_all(&dir);
 }
-
-
-
 
 #[test]
 fn the_three_actions_that_use_a_key_ask_the_one_passcode_gate() {
@@ -1656,7 +1606,7 @@ fn the_frame_body_asks_no_question_that_needs_the_disk() {
     assert!(body.contains("crate::action::seats_with_entries"), "账本那一笔该在开层那一刻经动作层读");
     let action = code_only(&read_src_file("action.rs").expect("读不出 action.rs"));
     let at = action.find("pub fn seats_with_entries(").expect("动作层那一口");
-    let reader = &action[at..action[at..].find("\n}\n").map(|e| at + e).unwrap_or(action.len())];
+    let _reader = &action[at..action[at..].find("\n}\n").map(|e| at + e).unwrap_or(action.len())];
 
     assert!(
         window.contains("self.ux.id_delete_backup = row.as_ref().map(crate::identity::backup_seen)"),
@@ -1968,9 +1918,6 @@ fn a_masked_field_turns_the_input_method_off() {
     assert_eq!(input.matches(".password(true)").count(), 1, "遮住的格只此一件");
 }
 
-
-
-
 #[test]
 fn the_known_deployments_are_compiled_in_and_one_entry_point_fills_a_home() {
     let d = app::deploy::named(app::deploy::DEFAULT).expect("默认行在表里");
@@ -1980,7 +1927,7 @@ fn the_known_deployments_are_compiled_in_and_one_entry_point_fills_a_home() {
     let t = app::deploy::named("sepolia").expect("测试网行在表里");
     assert_eq!((t.chain_id, t.registry.to_lowercase().as_str(), t.from_block), (11_155_111, "0xc29410b882c4c3b77e33659d2f06ac563e7b08a3", 11_715_660));
     assert!(d.nodes.iter().all(|u| u.starts_with("https://")) && d.nodes[0] != d.nodes[1]);
-    let action = code_only(&read_src_file("action.rs").expect("读不出 action.rs"));
+    let _action = code_only(&read_src_file("action.rs").expect("读不出 action.rs"));
     let machine = code_only(&read_src_file("machine.rs").expect("读不出 machine.rs"));
     assert!(!machine.contains("11155111") && !machine.contains("11_155_111"), "机器级设置档不留链号的第二份说法");
 }
@@ -2127,11 +2074,6 @@ fn the_desktop_says_the_connection_layers_before_it_reaches_the_sender() {
     assert!(!node.contains("lang::"), "the sender holds no sentence");
 }
 
-
-
-
-
-
 #[test]
 fn a_small_file_write_syncs_its_directory_after_the_rename() {
     let dir = std::env::temp_dir().join(format!("zk-put-sync-{}", std::process::id()));
@@ -2241,13 +2183,6 @@ fn labelled_home(tag: &str) -> app::home::Home {
     let home = app::home::Home::open_or_create(&dir).expect("建家");
     app::local::check_label(home.root(), None, true).expect("家标");
     home
-}
-
-fn local_reason(r: Result<Option<Vec<u8>>, app::fault::Fault>) -> Option<app::local::Unread> {
-    match r {
-        Err(f) => app::local::Unread::of(&f),
-        Ok(_) => None,
-    }
 }
 
 #[test]
@@ -2733,7 +2668,6 @@ fn a_broken_way_is_said_in_the_desktops_words_with_machine_evidence() {
 
 #[test]
 fn a_key_slot_holding_another_addresss_key_is_refused_for_that_slot_alone() {
-    use eravon_seal::Coded as _;
     vault_open();
     let mine = app::key::Secret::take([0x41; 32]).expect("a key").address().expect("its address");
     let other = app::key::Secret::take([0x42; 32]).expect("a key").address().expect("its address");

@@ -21,6 +21,3 @@ unpinned-tags = []
 [[bin]]
 name = "erc"
 path = "src/bin/erc.rs"
-
-[dev-dependencies]
-rcgen = "0.14.10"

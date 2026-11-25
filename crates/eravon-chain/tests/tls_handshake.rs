@@ -7,19 +7,20 @@ use eravon_chain::transport::{Tls, Transport};
 
 const BODY: &[u8] = b"{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":\"0x7a69\"}";
 
-fn root() -> &'static (String, Vec<u8>, Vec<u8>) {
-    static ROOT: std::sync::OnceLock<(String, Vec<u8>, Vec<u8>)> = std::sync::OnceLock::new();
-    ROOT.get_or_init(|| {
-        let c = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).expect("自签证书生成得出来");
-        (c.cert.pem(), c.cert.der().to_vec(), c.signing_key.serialize_der())
-    })
+const ROOT_PEM: &[u8] = include_bytes!("fixtures/tls-root-cert.pem");
+const ROOT_CERT: &[u8] = include_bytes!("fixtures/tls-root-cert.der");
+const ROOT_KEY: &[u8] = include_bytes!("fixtures/tls-root-key.pk8.der");
+const OTHER_CERT: &[u8] = include_bytes!("fixtures/tls-other-cert.der");
+const OTHER_KEY: &[u8] = include_bytes!("fixtures/tls-other-key.pk8.der");
+
+fn pair(cert: &[u8], key: &[u8]) -> (rustls_pki_types::CertificateDer<'static>, rustls_pki_types::PrivateKeyDer<'static>) {
+    let key = rustls_pki_types::PrivateKeyDer::try_from(key.to_vec()).expect("私钥读得回来");
+    (rustls_pki_types::CertificateDer::from(cert.to_vec()), key)
 }
 
 #[test]
 fn https_goes_through_a_real_handshake_and_brings_the_body_back() {
-    let (cert_pem, cert_der, key_der) = root();
-    let key_der = rustls_pki_types::PrivateKeyDer::try_from(key_der.clone()).expect("私钥读得回来");
-    let cert_der = rustls_pki_types::CertificateDer::from(cert_der.clone());
+    let (cert_der, key_der) = pair(ROOT_CERT, ROOT_KEY);
 
     let listener = TcpListener::bind("127.0.0.1:0").expect("借得到一个空端口");
     let port = listener.local_addr().expect("拿得到端口号").port();
@@ -68,7 +69,7 @@ fn https_goes_through_a_real_handshake_and_brings_the_body_back() {
         String::from_utf8_lossy(&req).to_string()
     });
 
-    let t = Tls::with_pem_roots(cert_pem.as_bytes()).expect("根收得下");
+    let t = Tls::with_pem_roots(ROOT_PEM).expect("根收得下");
     let url = seam::parse_url(&format!("https://localhost:{port}")).expect("地址拆得开");
     let got = t.post(&url, b"{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"eth_chainId\",\"params\":[]}");
 
@@ -80,11 +81,7 @@ fn https_goes_through_a_real_handshake_and_brings_the_body_back() {
 
 #[test]
 fn an_unknown_root_is_refused_and_never_falls_back_to_plaintext() {
-    let cert = rcgen::generate_simple_self_signed(vec!["localhost".to_string()])
-        .expect("自签证书生成得出来");
-    let key_der = rustls_pki_types::PrivateKeyDer::try_from(cert.signing_key.serialize_der())
-        .expect("私钥读得回来");
-    let cert_der = cert.cert.der().clone();
+    let (cert_der, key_der) = pair(OTHER_CERT, OTHER_KEY);
 
     let listener = TcpListener::bind("127.0.0.1:0").expect("借得到一个空端口");
     let port = listener.local_addr().expect("拿得到端口号").port();
@@ -107,7 +104,7 @@ fn an_unknown_root_is_refused_and_never_falls_back_to_plaintext() {
         }
     });
 
-    let t = Tls::with_pem_roots(root().0.as_bytes()).expect("根收得下");
+    let t = Tls::with_pem_roots(ROOT_PEM).expect("根收得下");
     let url = seam::parse_url(&format!("https://localhost:{port}")).expect("地址拆得开");
     let f = match t.post(&url, b"{}") {
         Ok(b) => panic!("根不认得那一张,这一趟该拒,却答了 {}", b.status),

@@ -1,6 +1,6 @@
 use crate::action::{apply, Action, Applied};
 use backup::{Bk, BkStep, RestoreFrom};
-use crate::lang::{fill1, fill2, fill3, t, Key};
+use crate::lang::{fill1, fill2, t, Key};
 use crate::nav::{History, Place, Route, Section, Stack};
 use crate::shell::{build_kind, Page, Shell};
 use crate::task::Done;
@@ -13,7 +13,7 @@ use eravon_ui::mark::Mark;
 use eravon_ui::palette::{c, Tone as PillTone, C};
 use eravon_ui::toast::{Toasts, Tone};
 use eravon_ui::tokens::{self as tk, Type};
-use eravon_ui::{card, datepick, drop, fields, fold, full, input, kv, mark, menu, motion, page, paint, pick, pin, rail, seg, sheet, skin, states, table, toggle, width};
+use eravon_ui::{card, datepick, drop, fields, fold, full, input, kv, mark, menu, motion, page, paint, pin, rail, seg, sheet, skin, states, table, toggle, width};
 
 pub const W: f32 = 1180.0;
 pub const H: f32 = 760.0;
@@ -264,7 +264,7 @@ impl Win {
         self.shell.identities.as_ref().and_then(|reg| reg.find(id)).map(identity::id_name).unwrap_or_else(|| t(Key::Unnamed).to_string())
     }
 
-    fn told(&mut self, applied: Applied, want: Option<String>, now: f64) -> Applied {
+    fn told(&mut self, applied: Applied, _want: Option<String>, now: f64) -> Applied {
         let (said, tone) = match applied.clone() {
             Applied::Shown(_) => (String::new(), Tone::Note),
             Applied::House(_) => (String::new(), Tone::Note),
@@ -579,8 +579,6 @@ struct Ux {
     pass_out: Option<crate::secret::Secret>,
     pass_for_ai: bool,
     pass_trouble: Option<crate::fault::Fault>,
-    search: std::collections::BTreeMap<&'static str, String>,
-    range: std::collections::BTreeMap<&'static str, (String, String)>,
     nav: skeleton::Frame,
     wizard: Option<crate::nav::Step>,
     wizard_asked: bool,
@@ -646,8 +644,6 @@ struct Ux {
     last_input: f64,
     cli_path_seen: f64,
     sheet_shake: Option<f64>,
-    sizes: std::collections::BTreeMap<String, Option<u64>>,
-    files_of: std::collections::BTreeMap<String, Vec<String>>,
     pick_which: Option<egui::Id>,
 }
 
@@ -792,7 +788,7 @@ pub fn page_frames(shell: Shell, pages: &[FrameTarget], width: f32, dark: bool) 
 }
 pub use self::drive::*;
 pub use self::probes::*;
-use self::chrome::{stagger, tab_body};
+use self::chrome::stagger;
 use self::common::*;
 
 pub(super) fn backup_content(s: &crate::backup::Summary) -> String {

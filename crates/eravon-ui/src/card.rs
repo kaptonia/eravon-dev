@@ -1452,8 +1452,8 @@ mod hero_pill {
         fonts.families.insert(crate::fonts::strong(), plain);
         ctx.set_fonts(fonts);
         for title in ["short", &"a very long title ".repeat(40)] {
-            let out = ctx.run(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 400.0))), ..Default::default() }, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 400.0))), ..Default::default() }, |root| {
+                egui::CentralPanel::default().show_inside(root, |ui| {
                     hero(ui, title, "#2", false, &[HeroPill { words: "pending on chain".to_string(), tone: crate::palette::Tone::Grey, live: false }]);
                 });
             });

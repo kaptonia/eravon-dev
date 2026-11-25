@@ -1,78 +1,10 @@
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
-use super::vault_open;
-
 
 fn scratch(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("zk-gaps-ks-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     d
 }
-
-fn node(answer: fn(&str) -> Option<String>, log: Arc<Mutex<Vec<String>>>) -> String {
-    use std::io::{Read, Write};
-    let l = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-    let url = format!("http://{}", l.local_addr().expect("addr"));
-    std::thread::spawn(move || {
-        for s in l.incoming().flatten() {
-            let log = log.clone();
-            std::thread::spawn(move || {
-                let mut s = s;
-                let mut raw = Vec::new();
-                let mut buf = [0u8; 4096];
-                let body = loop {
-                    match s.read(&mut buf) {
-                        Ok(0) | Err(_) => return,
-                        Ok(n) => raw.extend_from_slice(&buf[..n]),
-                    }
-                    let text = String::from_utf8_lossy(&raw).to_string();
-                    if let Some(i) = text.find("\r\n\r\n") {
-                        let len: usize = text[..i].lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").and_then(|n| n.trim().parse().ok())).unwrap_or(0);
-                        if raw.len() >= i + 4 + len {
-                            break text[i + 4..].to_string();
-                        }
-                    }
-                };
-                log.lock().expect("log").push(body.clone());
-                let method = body.split("\"method\":\"").nth(1).and_then(|r| r.split('"').next()).unwrap_or("").to_string();
-                let id = body.split("\"id\":").nth(1).and_then(|r| r.split(|c| c == ',' || c == '}').next()).unwrap_or("1").trim().to_string();
-                let Some(result) = answer(&method) else { return };
-                let reply = format!("{{\"jsonrpc\":\"2.0\",\"id\":{id},\"result\":{result}}}");
-                let _ = s.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}", reply.len()).as_bytes());
-            });
-        }
-    });
-    url
-}
-
-fn quiet_chain(m: &str) -> Option<String> {
-    Some(match m {
-        "eth_chainId" => "\"0x7a69\"".into(),
-        "eth_blockNumber" => "\"0x64\"".into(),
-        "eth_getLogs" => "[]".into(),
-        _ => "null".into(),
-    })
-}
-
-fn from_blocks(log: &Arc<Mutex<Vec<String>>>) -> Vec<String> {
-    log.lock()
-        .expect("log")
-        .iter()
-        .filter(|b| b.contains("\"eth_getLogs\""))
-        .filter_map(|b| b.split("\"fromBlock\"").nth(1).and_then(|r| r.split('"').nth(1)).map(str::to_string))
-        .collect()
-}
-
-fn settled(shell: &mut app::shell::Shell, k: app::task::Kind) {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
-    while shell.tasks.in_flight(k) && std::time::Instant::now() < until {
-        shell.drain();
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    shell.drain();
-}
-
-
 
 fn with_member(v: &eravon::json::Value, path: &[&str], to: Option<eravon::json::Value>) -> eravon::json::Value {
     use eravon::json::Value;

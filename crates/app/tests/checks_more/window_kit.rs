@@ -76,7 +76,7 @@ fn a_desktop_task_keeps_its_reads_in_the_sealed_room() {
     assert!(app::kinds::Kind::Orders.keeps_reads() && app::kinds::Kind::Door.keeps_reads() && !app::kinds::Kind::Sync.keeps_reads());
     let k = app::kinds::Kind::keeper().expect("a keeper on this machine");
     let part = eravon_chain::settled::NOTES;
-    k.save(part, b"{\"form\":\"probe\"}");
+    k.save(part, b"{\"form\":\"probe\"}").expect("the probe part is kept");
     assert_eq!(k.load(part).as_deref(), Some(&b"{\"form\":\"probe\"}"[..]), "sealed with the master key the desktop holds, and read back");
     let sealed = std::fs::read(app::home::machine_dir().expect("machine").join(eravon_send::checked::DIR).join(eravon_send::checked::logs_file(part))).expect("written");
     assert!(!String::from_utf8_lossy(&sealed).contains("probe"), "sealed, not in the clear");

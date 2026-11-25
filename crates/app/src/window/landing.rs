@@ -1,5 +1,5 @@
 use super::*;
-use crate::landing::{self, Back, OnErr, OnOk, Then};
+use crate::landing::{self, Back, OnOk};
 
 impl Win {
     pub(super) fn land(&mut self, ctx: &egui::Context, now: f64) {

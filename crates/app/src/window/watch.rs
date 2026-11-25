@@ -26,12 +26,4 @@ impl Win {
         }
     }
 
-    pub(super) fn place_title(&self, place: Place) -> &'static str {
-        match crate::nav::settle(place, self.shell.settings.role) {
-            Place::Home => t(Key::NavHome),
-            Place::SettingsHome | Place::Settings(_) => t(Key::NavSettings),
-            Place::View(v, _) => t(v.key()),
-            Place::Page(p) => p.title(),
-        }
-    }
 }

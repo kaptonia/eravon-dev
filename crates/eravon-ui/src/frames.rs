@@ -32,8 +32,8 @@ fn raw(t: f64, w: f32, events: Vec<egui::Event>) -> egui::RawInput {
     egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, crate::house::WINDOW_H))), time: Some(t), events, ..Default::default() }
 }
 
-fn frame(ctx: &Context, t: f64, w: f32, events: Vec<egui::Event>, draw: impl FnMut(&Context)) -> (Vec<egui::Shape>, bool) {
-    let out = ctx.run(raw(t, w, events), draw);
+fn frame(ctx: &Context, t: f64, w: f32, events: Vec<egui::Event>, draw: impl FnMut(&mut egui::Ui)) -> (Vec<egui::Shape>, bool) {
+    let out = ctx.run_ui(raw(t, w, events), draw);
     let again = out.viewport_output.get(&egui::ViewportId::ROOT).map(|v| v.repaint_delay < std::time::Duration::from_secs(1)).unwrap_or(false);
     let mut flat = Vec::new();
     for cs in out.shapes {
@@ -69,8 +69,8 @@ fn texts(shapes: &[egui::Shape]) -> Vec<String> {
         .collect()
 }
 
-fn page(ctx: &Context, add: impl FnOnce(&mut egui::Ui)) {
-    egui::CentralPanel::default().show(ctx, add);
+fn page(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+    egui::CentralPanel::default().show_inside(ui, add);
 }
 
 pub fn rail_slide() -> Vec<f32> {
@@ -83,8 +83,8 @@ pub fn rail_slide() -> Vec<f32> {
     for i in 0..25 {
         let lit = if i < 5 { 0 } else { 3 };
         let mut list_top = 0.0;
-        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |ui| {
+        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            page(root, |ui| {
                 list_top = ui.cursor().min.y + 4.0;
                 crate::rail::nav(ui, &lines, Some(lit));
             })
@@ -105,8 +105,8 @@ pub fn same_path() -> Vec<f32> {
     let ctx = headless();
     let mut out = Vec::new();
     for i in 0..40 {
-        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |ui| {
+        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            page(root, |ui| {
                 crate::motion::stagger(ui, egui::Id::new("frames-c1"), 1, 0, |ui| crate::states::done_state(ui, "c1", "Done", ""));
             })
         });
@@ -128,8 +128,8 @@ pub fn scroll_width() -> Vec<f32> {
     let mut out = Vec::new();
     for (i, h) in std::iter::once(150.0_f32).chain(std::iter::repeat_n(201.0_f32, 10)).enumerate() {
         let mut w = 0.0;
-        let _ = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |ui| {
+        let _ = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            page(root, |ui| {
                 crate::scroll::nested(ui, egui::ScrollArea::vertical().id_salt("frames-c2").max_height(200.0).auto_shrink([false, false]), |ui| {
                     w = ui.available_width();
                     ui.allocate_space(vec2(10.0, h));
@@ -146,8 +146,8 @@ pub fn discard() -> Vec<f32> {
     let mut out = Vec::new();
     for i in 0..7 {
         let h = if i < 5 { 100.0 } else { 300.0 };
-        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |ui| {
+        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            page(root, |ui| {
                 let rect = ui.max_rect();
                 crate::full::centered(ui, "frames-c4", rect, 400.0, 0.0, |ui| {
                     ui.label("MARK");
@@ -167,8 +167,8 @@ pub fn title() -> (Vec<f32>, Vec<String>) {
     let (mut alpha, mut words) = (Vec::new(), Vec::new());
     for i in 0..16 {
         let (name, target) = if i < 10 { ("Detail", 0.0) } else { ("Home", 1.0) };
-        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |ui| {
+        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            page(root, |ui| {
                 let rect = Rect::from_min_size(ui.max_rect().min, vec2(ui.available_width(), crate::tokens::TOOLBAR_H));
                 crate::toolbar::toolbar(ui, rect, name, target, (false, false), false, ("", ""), |_| {});
             })
@@ -196,8 +196,9 @@ pub fn leave() -> (Vec<f32>, Vec<f32>) {
     let (mut enter, mut out) = (Vec::new(), Vec::new());
     for i in 0..24 {
         let open = i < 12;
-        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |_| {});
+        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            let ctx = &root.ctx().clone();
+            page(root, |_| {});
             if open {
                 let _ = crate::sheet::show(ctx, crate::sheet::Spec::new("frames-c6", metrics::MODAL_W), &mut (), |ui, _| {
                     ui.label("SHEET");
@@ -228,8 +229,9 @@ pub fn uncoloured() -> Vec<(f32, f32)> {
     for i in 0..24 {
         let open = i < 12;
         let mut opacity = 0.0_f32;
-        let run = ctx.run(raw(i as f64 * STEP, crate::house::WINDOW_W, vec![]), |ctx| {
-            page(ctx, |_| {});
+        let run = ctx.run_ui(raw(i as f64 * STEP, crate::house::WINDOW_W, vec![]), |root| {
+            let ctx = &root.ctx().clone();
+            page(root, |_| {});
             if open {
                 let _ = crate::sheet::show(ctx, crate::sheet::Spec::new("frames-fade", metrics::MODAL_W), &mut hint, |ui, hint| {
                     ui.label("PLAIN");
@@ -270,15 +272,15 @@ pub fn alert() -> (Vec<f32>, Vec<String>) {
     let mut nums = Vec::new();
     let mut h = crate::hush::Hush::new();
     h.set(&mut t, true, 0.0);
-    let _ = frame(&ctx, 0.0, crate::house::WINDOW_W, vec![], |ctx| {
+    let _ = frame(&ctx, 0.0, crate::house::WINDOW_W, vec![], |root| {
         h.say(&mut t, "Backup is behind", crate::toast::Tone::Alert, 0.0);
-        let _ = t.draw(ctx, 0.0);
+        let _ = t.draw(root.ctx(), 0.0);
         nums.push(t.live() as f32);
     });
     nums.push(h.held() as f32);
     h.set(&mut t, false, STEP);
-    let _ = frame(&ctx, STEP, crate::house::WINDOW_W, vec![], |ctx| {
-        let _ = t.draw(ctx, 0.0);
+    let _ = frame(&ctx, STEP, crate::house::WINDOW_W, vec![], |root| {
+        let _ = t.draw(root.ctx(), 0.0);
         nums.push(t.live() as f32);
     });
     let hex = |c: Color32| format!("#{:02X}{:02X}{:02X}", c.r(), c.g(), c.b());
@@ -288,8 +290,8 @@ pub fn alert() -> (Vec<f32>, Vec<String>) {
         t.say("Probe", tone, 0.0);
         let mut shapes = Vec::new();
         for at in [0.9, 1.0] {
-            shapes = frame(&ctx, at, crate::house::WINDOW_W, vec![], |ctx| {
-                let _ = t.draw(ctx, 0.0);
+            shapes = frame(&ctx, at, crate::house::WINDOW_W, vec![], |root| {
+                let _ = t.draw(root.ctx(), 0.0);
             })
             .0;
         }
@@ -349,8 +351,8 @@ pub fn hover_press() -> Vec<(&'static str, Vec<f32>)> {
         let mut rect = Rect::NOTHING;
         let mut counts = Vec::new();
         let run = |t: f64, events: Vec<egui::Event>, counts: &mut Vec<f32>, rect: &mut Rect| {
-            let (shapes, _) = frame(&ctx, t, crate::house::WINDOW_W, events, |ctx| {
-                page(ctx, |ui| {
+            let (shapes, _) = frame(&ctx, t, crate::house::WINDOW_W, events, |root| {
+                page(root, |ui| {
                     let r = ui.scope(|ui| draw(ui)).response.rect;
                     *rect = r;
                 })
@@ -371,8 +373,8 @@ pub fn idle() -> f32 {
     let ctx = headless();
     let mut again = true;
     for i in 0..61 {
-        let (_, a) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |ui| {
+        let (_, a) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            page(root, |ui| {
                 crate::button::key(ui, "Save", crate::button::Role::Primary, true);
                 crate::seg::seg(ui, "idle-seg", &["One".into(), "Two".into()], 0);
                 crate::fold::fold(ui, "idle-fold", "More", |ui| ui.label("inside"));
@@ -399,8 +401,9 @@ pub fn menu_outside() -> MenuOutside {
     let mut out = MenuOutside::default();
     for (i, ev) in steps.into_iter().enumerate() {
         let (mut under, mut guard) = (false, false);
-        frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, ev, |ctx| {
-            page(ctx, |ui| {
+        frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, ev, |root| {
+            let ctx = &root.ctx().clone();
+            page(root, |ui| {
                 under = ui.put(Rect::from_min_size(egui::pos2(10.0, 10.0), vec2(70.0, 30.0)), egui::Button::new("UNDER")).clicked();
             });
             let layer = egui::LayerId::new(egui::Order::Foreground, egui::Id::new("frames-menu"));
@@ -429,8 +432,9 @@ pub fn esc_one() -> Vec<(&'static str, bool)> {
             crate::menu::set(&ctx, menu, true);
         }
         let mut seen = false;
-        frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, ev, |ctx| {
-            page(ctx, |_| {});
+        frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, ev, |root| {
+            let ctx = &root.ctx().clone();
+            page(root, |_| {});
             let out = crate::sheet::show(ctx, crate::sheet::Spec::new("frames-esc-sheet", metrics::MODAL_W), &mut (), |ui, _| {
                 let anchor = Rect::from_min_size(ui.cursor().min, vec2(120.0, 30.0));
                 let _ = crate::menu::show(ui.ctx(), menu, anchor, true, 120.0, &[crate::menu::row("ITEM")]);
@@ -464,8 +468,9 @@ pub fn reopen() -> Vec<f32> {
         if i == 10 {
             crate::menu::set(&ctx, id, false);
         }
-        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |_| {});
+        let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+            let ctx = &root.ctx().clone();
+            page(root, |_| {});
             let _ = crate::menu::show(ctx, id, anchor, true, 120.0, &[crate::menu::row("REOPEN")]);
             crate::layer::fade_out(ctx);
         });
@@ -475,8 +480,9 @@ pub fn reopen() -> Vec<f32> {
         let ctx = headless();
         let id = egui::Id::new("frames-fresh");
         crate::menu::set(&ctx, id, true);
-        let (shapes, _) = frame(&ctx, 0.0, crate::house::WINDOW_W, vec![], |ctx| {
-            page(ctx, |_| {});
+        let (shapes, _) = frame(&ctx, 0.0, crate::house::WINDOW_W, vec![], |root| {
+            let ctx = &root.ctx().clone();
+            page(root, |_| {});
             let _ = crate::menu::show(ctx, id, anchor, true, 120.0, &[crate::menu::row("REOPEN")]);
         });
         card_alpha(&shapes)
@@ -493,8 +499,9 @@ pub fn flip_up() -> Vec<f32> {
         crate::menu::set(&ctx, id, true);
         let mut top = 0.0;
         for i in 0..12 {
-            let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |ctx| {
-                page(ctx, |_| {});
+            let (shapes, _) = frame(&ctx, i as f64 * STEP, crate::house::WINDOW_W, vec![], |root| {
+                let ctx = &root.ctx().clone();
+                page(root, |_| {});
                 let _ = crate::menu::show(ctx, id, anchor, true, 120.0, &[crate::menu::row(tag), crate::menu::row("B"), crate::menu::row("C")]);
             });
             top = text_at(&shapes, tag).map(|x| x.0.y).unwrap_or(f32::NAN);

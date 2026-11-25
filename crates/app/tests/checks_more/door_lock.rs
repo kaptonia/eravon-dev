@@ -321,7 +321,7 @@ fn a_window_not_shown_answers_the_door_and_still_locks() {
     shell.machine.auto_lock_secs = 900;
     let ctx = eravon_ui::egui::Context::default();
     let mut w = app::window::UnseenProbe::new(shell);
-    let mut ask = |w: &mut app::window::UnseenProbe, q: Request| -> Option<Reply> {
+    let ask = |w: &mut app::window::UnseenProbe, q: Request| -> Option<Reply> {
         let h = send(&b.place(), q.to_bytes());
         let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
         while !h.is_finished() && std::time::Instant::now() < until {

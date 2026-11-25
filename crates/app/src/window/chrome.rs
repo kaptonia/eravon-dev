@@ -25,10 +25,6 @@ impl Win {
         shell_nav::fwd(self, now);
     }
 
-    pub(super) fn seg_tab(&mut self, place: P, now: f64) {
-        shell_nav::seg_tab(self, place, now);
-    }
-
     pub(in crate::window) fn rail_to(&mut self, place: P, now: f64) {
         if self.ux.nav.stack == self.stack_of(place) && !self.house_rail_root() {
             return;
@@ -318,7 +314,7 @@ impl Win {
             return;
         }
         let results = std::mem::take(&mut self.ux.sync_said);
-        let mut parts: Vec<String> = Vec::new();
+        let parts: Vec<String> = Vec::new();
         let mut bad: Option<crate::fault::Fault> = None;
         let mut failed = false;
         for r in results {
@@ -388,10 +384,6 @@ impl Win {
         self.ux.page_drops
     }
 
-    pub(super) fn takes_drops(&mut self) {
-        self.ux.page_drops = true;
-    }
-
     fn whole_drop(&mut self, ctx: &egui::Context, now: f64) {
         let open = self.rail_shown() && !self.any_sheet() && !self.page_takes_drops();
         self.house_whole_drop(ctx, open, now);
@@ -402,16 +394,6 @@ impl Win {
 pub(super) fn stagger<Out>(ui: &mut egui::Ui, i: usize, add: impl FnOnce(&mut egui::Ui) -> Out) -> Out {
     let key = shell_nav::entry_key(ui.ctx());
     motion::stagger(ui, egui::Id::new(("eravon-stagger", i)), key, i, add)
-}
-
-pub(super) fn tab_body<Out>(ui: &mut egui::Ui, salt: &str, key: u64, add: impl FnOnce(&mut egui::Ui) -> Out) -> Out {
-    let id = egui::Id::new(("eravon-tab-body", salt));
-    let entry = shell_nav::entry_key(ui.ctx());
-    if ui.ctx().data(|d| d.get_temp::<u64>(id.with("entry"))) != Some(entry) {
-        ui.ctx().data_mut(|d| d.insert_temp(id.with("entry"), entry));
-        motion::set_age(ui.ctx(), id, key, 3600.0);
-    }
-    motion::swap(ui, id, key, add)
 }
 
 pub(super) fn chord(ctx: &egui::Context, k: egui::Key) -> bool {

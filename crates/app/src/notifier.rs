@@ -126,7 +126,11 @@ mod tests {
         let to = chosen(&data, None, true);
         notify(&to, "题\n目", "一句\t话").unwrap();
         notify(&to, "t", "b").unwrap();
-        let Notifier::File(path) = to else { unreachable!() };
+        let path = match to {
+            Notifier::File(path) => path,
+            #[cfg(feature = "real-notify")]
+            Notifier::Program(_) => unreachable!(),
+        };
         let text = std::fs::read_to_string(&path).unwrap();
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines.len(), 2);

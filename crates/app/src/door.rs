@@ -1,6 +1,6 @@
 use crate::fault::{Fault, Known};
 use crate::shell::Shell;
-use crate::task::{Done, Kind, Outcome, Spawned};
+use crate::task::{Done, Kind, Outcome};
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
 use eravon_cli::door::{Reply, Request};

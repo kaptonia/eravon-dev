@@ -96,10 +96,6 @@ impl Node {
         self.log.lock().expect("log").iter().filter(|b| method_of(b) == method).cloned().collect()
     }
 
-    pub(super) fn methods(&self) -> Vec<String> {
-        self.log.lock().expect("log").iter().map(|b| method_of(b)).collect()
-    }
-
     pub(super) fn raws(&self) -> Vec<String> {
         self.asked("eth_sendRawTransaction").iter().map(|b| first_param(b)).collect()
     }

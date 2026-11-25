@@ -657,7 +657,7 @@ impl Win {
         });
     }
 
-    fn set_net_extras(&mut self, ui: &mut egui::Ui, s: &Settings, live: bool, act: &mut Option<Act>) {
+    fn set_net_extras(&mut self, ui: &mut egui::Ui, _s: &Settings, live: bool, act: &mut Option<Act>) {
         use eravon_ui::mark::Mark;
         let lang = crate::lang::lang();
         let t = move |k: crate::house::i18n::Key| crate::house::i18n::get(lang, k).0;

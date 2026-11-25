@@ -1,5 +1,5 @@
 use super::vault_open;
-use app::action::{apply, apply_settled, Action, Applied};
+use app::action::{apply, Action, Applied};
 
 fn settled(shell: &mut app::shell::Shell, k: app::task::Kind) {
     let until = std::time::Instant::now() + std::time::Duration::from_secs(60);

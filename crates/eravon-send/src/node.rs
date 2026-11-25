@@ -458,10 +458,6 @@ pub fn came(got: Vec<(String, Option<Result<wire::W, rpc::Trouble>>)>) -> Vec<(S
     got.into_iter().filter_map(|(n, a)| a.map(|a| (n, a))).collect()
 }
 
-pub(crate) fn two_places<R>(urls: &[NodeAddr], view: &[Option<&R>], said: impl Fn(&R) -> bool) -> bool {
-    endpoints::distinct_places(urls.iter().zip(view).filter(|(_, r)| r.is_some_and(&said)).map(|(u, _)| u.for_transport())) >= 2
-}
-
 fn ask_all_with(eps: &[Endpoint], method: &str, params: &Value, open: &Open<'_>, floor: Option<u64>, all: bool) -> (Vec<(String, Result<wire::W, eravon_chain::judge::Missing>)>, Vec<Why>) {
     let mut seen: Vec<String> = Vec::new();
     let mut slots: Vec<(String, Option<eravon_chain::judge::Missing>)> = Vec::new();
@@ -550,7 +546,7 @@ fn viewed(got: &[(String, Option<Result<wire::W, rpc::Trouble>>)]) -> Vec<(Strin
 }
 
 pub use eravon_chain::patience::AGAIN_AFTER;
-use eravon_chain::patience::{asked_again, lacks_the_method};
+use eravon_chain::patience::asked_again;
 
 fn missing_said(url: &str, m: &eravon_chain::judge::Missing) -> Why {
     match m {
@@ -662,7 +658,6 @@ struct Heads {
     low: u64,
     n: usize,
     low_at: String,
-    high: u64,
     heights: Vec<(String, u64)>,
 }
 
@@ -705,7 +700,7 @@ fn lowest_head(eps: &[Endpoint], chain: u64, floor: Option<u64>) -> Result<Heads
             if high - low > MAX_HEAD_LAG {
                 return Err(Trouble::new(Code::Disagree, Why::Behind { node: eravon_net::sayable(low_at), lag: high - low, high }));
             }
-            Ok(Heads { low, n: heights.len(), low_at: low_at.clone(), high, heights: heights.clone() })
+            Ok(Heads { low, n: heights.len(), low_at: low_at.clone(), heights: heights.clone() })
         }
         Err(NoReading::NoneAnswered(missing)) => {
             let first = missing.iter().find_map(|(u, m)| match m {

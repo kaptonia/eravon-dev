@@ -594,8 +594,8 @@ mod refund_cell {
         let mut out = None;
         for _ in 0..2 {
             let mut text = cell.to_string();
-            out = Some(ctx.run(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            out = Some(ctx.run_ui(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, |root| {
+                egui::CentralPanel::default().show_inside(root, |ui| {
                     let _ = payout_card(ui, &mut text, TAKEN, refused, NAME, KEY);
                     foot = ui.cursor().min.y;
                     bad = Some(c(C::Bad));

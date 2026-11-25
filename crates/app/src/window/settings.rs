@@ -393,7 +393,6 @@ impl Win {
         }
     }
 
-
     fn set_notify(&mut self, ui: &mut egui::Ui, now: f64) {
         self.house_notify(ui, now);
     }
@@ -667,8 +666,6 @@ pub(super) enum DirSheet {
 }
 
 const CLI_SPAN: [(Key, u64, u64); 3] = [(Key::CliLastsDays, 365, 86_400), (Key::CliLastsHours, 23, 3_600), (Key::CliLastsMinutes, 59, 60)];
-pub(super) const CLI_SPAN_NUM_W: f32 = eravon_ui::lasts::NUM_W;
-pub(super) const CLI_SPAN_GAP: f32 = eravon_ui::lasts::GAP;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Span {

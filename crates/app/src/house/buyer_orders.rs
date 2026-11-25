@@ -1,7 +1,6 @@
 use eravon_after::act::{self, Access};
 use eravon_literals::json::Out;
 use eravon_orders::table::Row;
-use eravon_store::record::Kind;
 use eravon_store::seam::Box_;
 
 use crate::house::seller::Said;

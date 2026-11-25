@@ -3,14 +3,11 @@ use app::local::{self, Doc, Expect, Ident, Owner, Unread};
 use std::path::{Path, PathBuf};
 use super::vault_open;
 
-
-
 fn scratch(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("zk-gaps-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     d
 }
-
 
 fn src() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
@@ -104,17 +101,6 @@ fn node_at_191(m: &str) -> Option<String> {
         "eth_blockNumber" => "\"0xbf\"".into(),
         other => return node_at_256(other),
     })
-}
-
-fn shell_with_home(name: &str) -> (app::shell::Shell, PathBuf) {
-    vault_open();
-    let dir = scratch(name);
-    let ctx = eravon_ui::egui::Context::default();
-    let mut shell = app::shell::Shell::boot(eravon_ui::skin::dress(&ctx));
-    let home = app::home::Home::open_or_create(&dir).expect("a home");
-    shell.lock = Some(app::lock::take(&home).expect("the lock"));
-    shell.home = Some(home);
-    (shell, dir)
 }
 
 #[test]

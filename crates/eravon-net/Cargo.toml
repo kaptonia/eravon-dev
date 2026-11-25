@@ -12,5 +12,4 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 webpki-roots = "1"
 rquickjs = { version = "=0.14.0", default-features = false, features = ["disable-assertions"] }
 
-[dev-dependencies]
-rcgen = "0.14.10"
+[features]
