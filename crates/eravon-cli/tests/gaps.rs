@@ -62,6 +62,7 @@ fn a_key_file_that_is_not_a_key_is_said_without_its_contents() {
     assert_eq!(common::tree(&h.data), before, "nothing written");
 }
 
+#[cfg(unix)]
 #[test]
 fn a_key_file_others_can_read_is_said_by_its_path_for_init_and_annotate() {
     let h = Home::bare("gaps-open");
@@ -77,6 +78,7 @@ fn a_key_file_others_can_read_is_said_by_its_path_for_init_and_annotate() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn audit_out_into_an_unwritable_folder_says_the_systems_words() {
     let h = Home::new("gaps-out");

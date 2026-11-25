@@ -1,4 +1,6 @@
-use eravon_zikaron::{index, seam};
+use eravon_zikaron::index;
+#[cfg(unix)]
+use eravon_zikaron::seam;
 
 const SAMPLE: &str = include_str!("fixtures/kits-index-sample.json");
 
@@ -10,6 +12,7 @@ fn machine(tag: &str, bytes: &str) -> String {
     d.to_string_lossy().into_owned()
 }
 
+#[cfg(unix)]
 #[test]
 fn both_sample_rows_read() {
     let m = machine("both", SAMPLE);
@@ -55,6 +58,7 @@ fn a_relative_path_is_malformed() {
     let _ = std::fs::remove_dir_all(&m);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_note_with_a_middle_dot_reads() {
     let line = "anchored-on: eip155:8453 \u{b7} registry 0x7a31c05e9b2d48f6a1e37c90d5b264f8e03a9c04 \u{b7} from 24100000";

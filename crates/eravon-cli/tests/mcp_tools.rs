@@ -126,7 +126,7 @@ fn a_parameter_says_it_takes_a_path_exactly_where_a_relative_path_is_refused() {
             let home = eravon_cli::verbs::HOME_FLAG;
             let home_needed = tool.member("inputSchema").and_then(|s| s.member("required")).and_then(Value::as_arr).is_some_and(|r| r.iter().any(|x| x.as_str() == Some(home)));
             if param != home && home_needed {
-                call.insert(0, (home.to_string(), Value::Str("/h".into())));
+                call.insert(0, (home.to_string(), Value::Str(if cfg!(windows) { r"C:\h" } else { "/h" }.into())));
             }
             let refused = matches!(eravon_cli::mcp::argv_of(&T, name, &call, false), Some(Err(e)) if e.contains(eravon_cli::out::Said::McpAbsolute.text()));
             let said = schema.member("description").and_then(Value::as_str);

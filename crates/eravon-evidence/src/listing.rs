@@ -165,6 +165,7 @@ pub fn claim_parameter(m: &Manifest) -> Result<[u8; 32], eravon_galeed::Token> {
 mod tests {
     use super::*;
 
+    #[cfg(unix)]
     #[test]
     fn a_name_saving_would_refuse_is_refused_when_listing() {
         let d = std::env::temp_dir().join(format!("eravon-listing-names-{}", std::process::id()));

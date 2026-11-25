@@ -30,7 +30,7 @@ fn a_relative_pointer_is_read_inside_the_pointers_own_folder() {
         assert!(discover::discover(&base, None).is_err(), "{bad:?} is a stale pointer, never the default");
     }
     let folder = std::path::Path::new("/f");
-    assert_eq!(discover::read_pointer(b"a/b\n", folder).as_deref(), Some("/f/a/b"));
+    assert_eq!(discover::read_pointer(b"a/b\n", folder).as_deref().map(std::path::Path::new), Some(std::path::Path::new("/f/a/b")));
     assert_eq!(discover::read_pointer(b"a/../b\n", folder), None);
     let _ = std::fs::remove_dir_all(&d);
 }

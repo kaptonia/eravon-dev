@@ -2329,6 +2329,14 @@ mod tests {
         }
     }
 
+    fn heard_each(t: &Table) {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        let heard = || t.list.iter().all(|e| CHECKED.lock().unwrap_or_else(|x| x.into_inner()).iter().any(|(k, _)| k == e));
+        while !heard() && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     #[derive(Clone)]
     struct Together {
         rows: usize,
@@ -2382,6 +2390,8 @@ mod tests {
             }
         }
         let t3 = table(&[31991, 31992, 31993]);
+        assert!(pinned_chain(&Other, &t3).is_ok());
+        heard_each(&t3);
         let (v, r) = balance(&Other, &t3, "0x0000000000000000000000000000000000000001", "latest").expect("read");
         assert_eq!((v.as_str(), r.endpoints), ("1", 2), "the row on another chain is never read");
         assert!(rows_on(&t3, 31337).len() == 2 && !covered(&t3));

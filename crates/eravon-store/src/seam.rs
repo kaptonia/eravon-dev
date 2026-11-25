@@ -181,9 +181,9 @@ mod tests {
 
     #[test]
     fn paths_are_assembled_in_one_place_only() {
-        assert_eq!(settings_path("/d"), "/d/settings.json");
-        assert_eq!(lock_path("/d"), "/d/.lock");
-        assert_eq!(trace_path("/d"), "/d/trace/shell-trace.json");
+        assert_eq!(std::path::Path::new(&settings_path("/d")), std::path::Path::new("/d/settings.json"));
+        assert_eq!(std::path::Path::new(&lock_path("/d")), std::path::Path::new("/d/.lock"));
+        assert_eq!(std::path::Path::new(&trace_path("/d")), std::path::Path::new("/d/trace/shell-trace.json"));
     }
 
     #[test]
@@ -229,7 +229,8 @@ mod tests {
     #[test]
     fn the_temp_file_sits_in_the_same_directory_as_its_target() {
         let t = temp_path("/d/x/record.json", "record.json").expect("entropy");
-        assert!(t.starts_with(&format!("/d/x/{}", crate::layout::TMP_PREFIX)), "{t}");
+        let at = std::path::Path::new(&t);
+        assert!(at.parent() == Some(std::path::Path::new("/d/x")) && at.file_name().is_some_and(|n| n.to_string_lossy().starts_with(crate::layout::TMP_PREFIX)), "{t}");
         assert!(is_temp(&t[5..]));
         assert!(!is_temp("record.json"));
     }

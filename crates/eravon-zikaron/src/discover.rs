@@ -158,7 +158,8 @@ mod tests {
         for bad in [String::new(), "relative\n".into(), there.clone(), format!("{there}\n\n"), format!("{there}\r\n"), format!(" {there}\n"), format!("{there}\n{there}\n")] {
             std::fs::write(seam::pointer_path(&home), &bad).expect("pointer");
             let e = discover(&home, None).expect_err(&format!("{bad:?}"));
-            assert_eq!(e.name(), "E_ZK_POINTER_STALE", "{bad:?}");
+            let named = if cfg!(windows) && bad.starts_with(' ') { "E_ZK_IO" } else { "E_ZK_POINTER_STALE" };
+            assert_eq!(e.name(), named, "{bad:?}");
         }
         std::fs::write(seam::pointer_path(&home), b"\xff\n").expect("pointer");
         assert_eq!(discover(&home, None).expect_err("not utf-8").name(), "E_ZK_POINTER_STALE");

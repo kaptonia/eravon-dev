@@ -95,7 +95,7 @@ fn node(asked: Asked) -> String {
 fn erk(home: &std::path::Path, url: &str) -> Vec<u8> {
     let o = std::process::Command::new(env!("CARGO_BIN_EXE_erk"))
         .args(["check", "--dossier", &dossier().display().to_string(), "--endpoint", url])
-        .env("HOME", home)
+        .env(eravon_os::HOME_VAR, home)
         .env_remove("XDG_DATA_HOME")
         .output()
         .expect("erk 起得来");

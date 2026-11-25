@@ -64,6 +64,6 @@ fn the_desktop_flag_takes_the_verb_through_and_without_it_the_verb_runs_here() {
     assert_eq!(got.stdout, br#"{"ok":true,"said":"ran on the desktop"}"#, "the desktop's answer, in the canonical form");
     assert_eq!(q.verb, name, "the verb by its flat name");
     assert_eq!(std::path::Path::new(&q.home), std::fs::canonicalize(&data).expect("data"), "the data root, whole");
-    assert_eq!(std::path::Path::new(q.one(place.trim_start_matches("--")).expect("the place")), work.join("out/there"), "the place made whole");
+    assert_eq!(std::path::Path::new(q.one(place.trim_start_matches("--")).expect("the place")), std::fs::canonicalize(&work).expect("work").join("out/there"), "the place made whole");
     let _ = std::fs::remove_dir_all(&root);
 }

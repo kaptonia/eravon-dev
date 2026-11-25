@@ -42,7 +42,7 @@ mod tests {
     #[test]
     fn names_do_not_double_the_separator() {
         assert_eq!(join("/a/b/", "c"), "/a/b/c");
-        assert_eq!(staging("/a", "d"), "/a/.d.partial");
+        assert_eq!(std::path::Path::new(&staging("/a", "d")), std::path::Path::new("/a/.d.partial"));
         assert_eq!(dossier_name("0x0123456789abcdef0011", 7), "dossier-0123456789abcdef-7");
     }
 }
