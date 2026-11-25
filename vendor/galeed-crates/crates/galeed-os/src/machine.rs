@@ -1,26 +1,47 @@
+//! Family component `cli-desktop`, family version 6, from ZIKARON 7d44f974 (crates/zikaron-os/src/machine.rs).
+//!
+//! Locating the machine directory, shared by the app (which writes there) and the CLI (which finds the app's IPC
+//! endpoint there, `crate::door`).
+//!
+//! Lookup order: the pointer file in the app's machine-data folder (one absolute path line), then the default.
+//! The app may override both (its test hooks); that layer is the app's own and never read here. No other place
+//! is looked at: a folder an earlier version kept elsewhere is not this version's machine directory.
+
 use std::path::{Path, PathBuf};
 
+/// The default machine directory's name, inside the app's machine-data folder.
 pub const APP_DIR: &str = crate::places::DIR;
 
+/// The pointer file's name, beside the default machine directory and outside it.
 pub const POINTER: &str = crate::places::POINTER;
 
+/// Which source the machine directory came from. Closed set.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Layer {
+    /// The pointer file.
     Pointer,
+    /// No pointer: the default.
     Default,
 }
 
+/// Why the machine directory could not be read. Closed.
 #[derive(Debug)]
 pub enum Unread {
+    /// The OS does not report the user's home directory.
     NoHome,
+    /// The pointer file exists but is not one absolute path line (never silently falls back to the default,
+    /// which would leave the key vault and the registry behind).
     PointerShape(PathBuf),
+    /// The pointer file exists but cannot be read.
     Pointer(PathBuf, std::io::Error),
 }
 
+/// The folder the pointer sits in, given the user's home directory.
 pub fn pointer_dir(user_home: &Path) -> PathBuf {
     crate::app_data_dir(user_home)
 }
 
+/// Parse a pointer: an absolute path followed by exactly one newline; anything else is rejected.
 pub fn read_pointer(bytes: &[u8]) -> Option<PathBuf> {
     let s = std::str::from_utf8(bytes).ok()?;
     let line = s.strip_suffix('\n')?;
@@ -30,6 +51,7 @@ pub fn read_pointer(bytes: &[u8]) -> Option<PathBuf> {
     Some(PathBuf::from(line))
 }
 
+/// The machine directory for this user home, and its source. Read-only.
 pub fn of(user_home: &Path) -> Result<(PathBuf, Layer), Unread> {
     let ptr = pointer_dir(user_home).join(POINTER);
     match std::fs::read(&ptr) {
@@ -40,6 +62,7 @@ pub fn of(user_home: &Path) -> Result<(PathBuf, Layer), Unread> {
     Ok((crate::app_data_dir(user_home).join(APP_DIR), Layer::Default))
 }
 
+/// The machine directory of this process's user (home from [`crate::user_home`]).
 pub fn here() -> Result<(PathBuf, Layer), Unread> {
     of(&crate::user_home().ok_or(Unread::NoHome)?)
 }
@@ -55,6 +78,9 @@ mod tests {
         d
     }
 
+    /// Each source in turn: the default when nothing exists, and still the default beside the folder an earlier
+    /// version kept (never read); the pointer over it; a malformed pointer is refused by name, never replaced by
+    /// the default.
     #[test]
     fn the_machine_directory_is_read_level_by_level() {
         let u = scratch("levels");

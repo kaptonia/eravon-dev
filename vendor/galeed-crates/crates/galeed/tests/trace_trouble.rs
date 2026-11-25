@@ -1,3 +1,6 @@
+//! A trace sink that cannot be written, in a process of its own: marks still land in the ring, the trouble is
+//! handed out once with the system's words, and nothing stops.
+
 use galeed::marks::{dropped, mark, open_to, ring, take_trouble, Feature};
 
 #[test]

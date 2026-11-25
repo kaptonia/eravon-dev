@@ -1,3 +1,5 @@
+//! §10 closed set of refusal tokens: each refusal is exactly one, fixed by the order of §3.5 and §4.3.
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Token {
     Utf8,
@@ -29,6 +31,7 @@ pub enum Token {
 }
 
 impl Token {
+    /// The spelling in the §10 table, verbatim.
     pub const fn name(self) -> &'static str {
         match self {
             Token::Utf8 => "E_UTF8",

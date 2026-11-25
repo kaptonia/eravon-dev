@@ -1,6 +1,5 @@
 use std::ffi::c_void;
 use std::os::windows::ffi::OsStrExt;
-use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -24,7 +23,6 @@ const ERROR_ACCESS_DENIED: u32 = 5;
 const SW_SHOWNORMAL: i32 = 1;
 const REG_SZ: u32 = 1;
 const MB_ICONERROR: u32 = 0x0000_0010;
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[link(name = "shell32")]
 unsafe extern "system" {
