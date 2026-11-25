@@ -1,12 +1,16 @@
+#[cfg(unix)]
 use std::process::{Command, Stdio};
+#[cfg(unix)]
 use std::time::{Duration, Instant};
 use zikaron_core::cryptox;
 use zikaron_core::hexfmt;
 use zikaron_core::json::Value;
 use eravon_face::{consent, names, shapes};
 
+#[cfg(unix)]
 const EVF: &str = env!("CARGO_BIN_EXE_evf");
 
+#[cfg(unix)]
 fn scratch(tag: &str) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("evf-edges-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
@@ -14,6 +18,7 @@ fn scratch(tag: &str) -> std::path::PathBuf {
     d
 }
 
+#[cfg(unix)]
 fn evf(args: &[&std::ffi::OsStr], limit: Duration) -> (Option<i32>, Vec<u8>, bool) {
     let mut child = Command::new(EVF)
         .args(args)
@@ -37,6 +42,7 @@ fn evf(args: &[&std::ffi::OsStr], limit: Duration) -> (Option<i32>, Vec<u8>, boo
     }
 }
 
+#[cfg(unix)]
 fn os(s: &str) -> &std::ffi::OsStr {
     std::ffi::OsStr::new(s)
 }

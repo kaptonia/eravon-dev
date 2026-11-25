@@ -24,7 +24,7 @@ fn a_relative_path_reaches_the_desktop_whole_by_its_rows_kind() {
 
     let cases: Vec<(&str, Vec<&str>, &str, std::path::PathBuf)> = vec![
         ("buyer-backup-restore", vec!["--file", "backup.bin"], "file", work_real.join("backup.bin")),
-        ("buyer-export", vec!["--out", "out/statement"], "out", work.join("out/statement")),
+        ("buyer-export", vec!["--out", "out/statement"], "out", work_real.join("out/statement")),
         ("buyer-settings-zone", vec!["--table", "nodes.json", "--zone", "system"], "table", work_real.join("nodes.json")),
     ];
     for (verb, _, flag, _) in &cases {

@@ -2,7 +2,8 @@ use eravon_cli::door::{put, take, Reply, Request};
 
 #[test]
 fn the_desktop_flag_takes_the_verb_through_and_without_it_the_verb_runs_here() {
-    let root = std::env::temp_dir().join(format!("eravon-cli-through-{}", std::process::id()));
+    let base = if std::env::temp_dir().as_os_str().len() <= 40 { std::env::temp_dir() } else { std::path::PathBuf::from("/tmp") };
+    let root = base.join(format!("eravon-cli-through-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let (home, data, work) = (root.join("home"), root.join("data"), root.join("work"));
     for d in [&home, &data, &work] {

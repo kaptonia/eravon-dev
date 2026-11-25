@@ -27,6 +27,13 @@ fn locked_a_read_by_the_homes_nodes_follows_the_system_and_never_the_terminal() 
         // SAFETY: as above.
         unsafe { std::env::set_var(k, v) };
     }
+    let config = h.home.join(".config");
+    std::fs::create_dir_all(config.join("glib-2.0/settings")).expect("the desktop's settings folder");
+    std::fs::write(config.join("glib-2.0/settings/keyfile"), "[system/proxy]\nmode='none'\n").expect("the desktop's own proxy setting: none");
+    // SAFETY: as above.
+    unsafe { std::env::set_var("XDG_CONFIG_HOME", &config) };
+    // SAFETY: as above.
+    unsafe { std::env::remove_var("XDG_CURRENT_DESKTOP") };
     assert_eq!(eravon_cli::home::machine_proxy(), None, "locked: the sealed setting is not in hand");
     let (table, _) = eravon_cli::home::table(&[node_url.clone()], None, None).expect("the table");
     let t = eravon_cli::home::transport(None, None, true).expect("the transport");

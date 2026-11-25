@@ -188,6 +188,7 @@ fn a_rest_keys_file_is_misuse_by_its_flag_and_its_key_is_never_said_back() {
     let _ = std::fs::remove_dir_all(&at);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_disk_failure_says_the_systems_words_in_detail() {
     let h = common::Home::new("disk");

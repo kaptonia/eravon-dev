@@ -245,6 +245,7 @@ fn an_approved_request_whose_wait_runs_out_gets_the_verbs_answer() {
     let node = super::rpc_node(held_node);
     let slow = b.ask("seller-watch", &[("now", "1800000000"), ("address", &b.address), ("endpoint", &node), ("scan", "true"), ("send", "true")]);
     let first = send(&b.place(), slow.to_bytes());
+    until(&mut shell, |s| app::house::approve::queued(s) == 1);
     let second = send(&b.place(), b.signing(Some("5")).to_bytes());
     until(&mut shell, |s| app::house::approve::queued(s) == 2);
     assert_eq!(app::house::approve::queued(&shell), 2, "both queued");

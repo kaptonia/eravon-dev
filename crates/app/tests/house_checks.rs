@@ -46,7 +46,7 @@ fn shipped() -> Vec<(String, String)> {
         .into_iter()
         .map(|p| {
             let text = std::fs::read_to_string(&p).unwrap_or_default();
-            (p.strip_prefix(crates()).unwrap_or(&p).display().to_string(), code_only(&text))
+            (p.strip_prefix(crates()).unwrap_or(&p).display().to_string().replace('\\', "/"), code_only(&text))
         })
         .collect()
 }

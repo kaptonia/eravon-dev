@@ -197,7 +197,8 @@ fn the_wizard_seat_step_whose_switch_fails_says_so_and_lays_nothing_out() {
     let (done, next) = wizard_steps(&out);
     assert!(!done.iter().any(|d| d == "role" || d == "network"), "nothing laid out: {out}");
     assert_eq!(next, "network", "the step still stands: {out}");
-    assert!(fault_codes(&out).iter().any(|c| c == "NOT_A_FOLDER"), "the refusal is said: {out}");
+    let named = if cfg!(windows) { "CANNOT_LAY" } else { "NOT_A_FOLDER" };
+    assert!(fault_codes(&out).iter().any(|c| c == named), "the refusal is said: {out}");
 }
 
 #[test]
