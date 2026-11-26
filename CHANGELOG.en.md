@@ -71,7 +71,6 @@ The first public release of ERAVON. A seller publishes products and gives out pa
 
 ### Known limits
 
-- **No judge registry on mainnet yet**: no judge registry address is set on Ethereum mainnet in this release, so judge documents and guild rosters cannot be read there: every judge or guild you add shows "Unreachable" and cannot be chosen for a product, and the "Judge details" check fails when a payment link is opened. A product that takes orders therefore cannot be published on mainnet yet. The Sepolia testnet has its registry set, and the app can be tried out in full there.
 - Ethereum mainnet and Sepolia only; no L2.
 - The desktop app has no judge seat.
 - Company mode is not listed in the desktop settings for now; `seller-settings-company` and `buyer-settings-company` on the command line turn it on and off.

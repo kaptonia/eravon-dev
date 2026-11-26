@@ -49,7 +49,7 @@ codeHash `0x9fcd87aa6d3f7b07234d4eba0cd8277506802498b41c377764ef05b3afb5583f`).
 
 | Network | Chain id | Standard contract (logic) | From block | Judge registry |
 |---|---|---|---|---|
-| Ethereum mainnet (default) | 1 | `0x63c2C2a4b21Ad15d68F2A42e746feDB1D8470875` | 26108679 | not set in this release |
+| Ethereum mainnet (default) | 1 | `0x63c2C2a4b21Ad15d68F2A42e746feDB1D8470875` | 26496124 | `0x5da2894fc5260832330305f50f948401b3c904d8` |
 | Sepolia testnet | 11155111 | `0x63c2C2a4b21Ad15d68F2A42e746feDB1D8470875` | 12010682 | `0x5da2894fc5260832330305f50f948401b3c904d8` |
 
 Each home keeps the network it is on: chosen when the home is made (the first-run wizard's Network step, the
@@ -64,9 +64,7 @@ Settings > Network adds and removes RPC nodes one at a time, adds services such 
 
 On mainnet, publishing, paying and opening cases spend real ETH for gas, and settlement is in real tokens. The built-in
 settlement tokens are USDT, USDC, USDS, DAI, PYUSD, FDUSD, EURC, USDe, WETH and WBTC on mainnet, and USDC, EURC, USDT,
-WETH and RPT on Sepolia. No judge registry is set on mainnet in this release, so judges and guilds cannot be read there
-and no candidate can be chosen for a product (see section 1.1 of the user manual); to try the app out, choose "Sepolia
-testnet" when you make a home.
+WETH and RPT on Sepolia. To try the app out without spending real funds, choose "Sepolia testnet" when you make a home.
 
 ## Install
 

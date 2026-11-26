@@ -171,7 +171,7 @@ fn a_ledger_opened_again_gathers_no_evidence_it_judged() {
     let sender = format!("0x{}{}", "0".repeat(24), &root[2..]);
     let anchored = eravon_scan::scan::anchored_topic0();
     let logs: Vec<(String, u64, Vec<String>)> = (0..30).map(|i| (reg.clone(), 100 + i, vec![anchored.clone(), sender.clone(), format!("0x{:064x}", i + 1)])).collect();
-    let w = eravon_scan::ledger::Window { chain_id: 1, from: 0, to: 1_000, registries: vec![eravon_scan::ledger::Emitter::Address(reg.clone())], senders: vec![root.clone()] };
+    let w = eravon_scan::ledger::Window { chain_id: 31_337, from: 0, to: 1_000, registries: vec![eravon_scan::ledger::Emitter::Address(reg.clone())], senders: vec![root.clone()] };
     let basis = eravon_scan::ledger::basis_of(&[w]);
     let tb = table(30303);
     let opens = |keep: bool| -> Vec<usize> {
@@ -182,7 +182,7 @@ fn a_ledger_opened_again_gathers_no_evidence_it_judged() {
             let t = Count { head: 1_000, logs: logs.clone(), asked: Default::default(), blocks: Default::default() };
             let ev = Kits(Mutex::new(0));
             let _a = eravon_chain::action::open(keep.then(|| record.clone() as Arc<dyn eravon_chain::settled::Keep>));
-            let l = eravon_scan::ledger::read(&t, &tb, &ev, 1, &root, &basis, 1_000).expect("read");
+            let l = eravon_scan::ledger::read(&t, &tb, &ev, 31_337, &root, &basis, 1_000).expect("read");
             assert_eq!(l.not_anchors.len(), 30);
             kits.push(ev.0.into_inner().unwrap());
         }

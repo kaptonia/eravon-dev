@@ -710,10 +710,10 @@ mod tests {
     #[test]
     fn an_unread_fact_leaves_only_that_candidate_unjudged() {
         let table = Table::new(vec!["http://127.0.0.1:1".into()]).unwrap();
-        let mut x = w(1, 0, 10);
+        let mut x = w(31_337, 0, 10);
         x.registries = vec![Emitter::Class(format!("0x{}", "cc".repeat(32)))];
         let ev = Kits { asked: std::sync::Mutex::new(Vec::new()) };
-        let l = read(&TwoLogs, &table, &ev, 1, &format!("0x{}", "bb".repeat(20)), &basis_of(&[x]), 10).expect("一条码读不出,账照读");
+        let l = read(&TwoLogs, &table, &ev, 31_337, &format!("0x{}", "bb".repeat(20)), &basis_of(&[x]), 10).expect("一条码读不出,账照读");
         assert_eq!(ev.asked.into_inner().unwrap().len(), 2, "后一条照去读");
         assert_eq!(l.unchecked.len(), 2, "两条各具名不判");
         assert!(l.unchecked.iter().all(|n| n.reason.starts_with(UNCHECKED)), "{:?}", l.unchecked);

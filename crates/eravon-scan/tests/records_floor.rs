@@ -74,10 +74,15 @@ fn every_record_read_starts_at_the_network_floor() {
         let w = eravon_scan::ledger::Window::to_head(chain, t.head, vec![class.clone()], vec![word(0xd1)]);
         assert_eq!((w.from, w.to), (floor, t.head));
         assert_eq!(eravon_scan::ledger::Window::to_head(chain, 5, vec![class], vec![word(0xd1)]).from, if floor > 5 { 0 } else { floor }, "链头低于下界即不抬");
-        let ev = eravon_scan::evidence::OnChain { t: &t, table: &table };
-        eravon_scan::ledger::read(&t, &table, &ev, chain, &word(0xd1), &eravon_scan::ledger::basis_of(&[w]), t.head).expect("判官账本读得成");
+        let registry_from = k7::judge_registries().get().and_then(|rs| rs.iter().map(|r| r.from_block).min()).expect("这一网的登记簿");
+        let ledger_from = floor.max(registry_from);
+        let tall = Tally { chain, head: t.head.max(ledger_from + 1_000), asked: t.asked.clone() };
+        let w = eravon_scan::ledger::Window { to: tall.head, ..w };
+        let ev = eravon_scan::evidence::OnChain { t: &tall, table: &table };
+        eravon_scan::ledger::read(&tall, &table, &ev, chain, &word(0xd1), &eravon_scan::ledger::basis_of(&[w]), tall.head).expect("判官账本读得成");
         let asked = t.asked.lock().unwrap().clone();
-        assert!(!asked.is_empty() && asked.iter().all(|(_, from)| *from == floor), "链 {chain} 读者自拼的账本窗自 {floor} 起:{asked:#?}");
+        assert!(!asked.is_empty() && asked.iter().all(|(_, from)| *from == ledger_from), "链 {chain} 读者自拼的账本窗自记录下界与登记簿起始块里高的那一个 {ledger_from} 起:{asked:#?}");
+        assert_eq!(ledger_from, if chain == 1 { 26_496_122 } else { floor }, "主网自登记簿的部署块起,Sepolia 自记录下界起");
 
         use eravon_chain::recall::{self, Recall, Store, Want};
         let mut store = Store::fresh(chain);

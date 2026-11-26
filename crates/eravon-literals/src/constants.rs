@@ -153,7 +153,7 @@ pub const STANDARD_TABLE: StandardTable = StandardTable {
     shape: Shape::Current,
 };
 
-pub const MAINNET_FIRST_BLOCK: u64 = 26_108_679;
+pub const MAINNET_FIRST_BLOCK: u64 = 26_496_124;
 
 pub const STANDARD_TABLE_SEPOLIA: StandardTable = StandardTable { chain_id: 11_155_111, first_block: SEPOLIA_FIRST_BLOCK, ..STANDARD_TABLE };
 
@@ -378,16 +378,15 @@ pub const AUTO_LOCK_DEFAULT_MINUTES: u32 = 15;
 pub const IDLE_MINUTES: [u32; 5] = [1, 5, 15, 30, 60];
 pub const ZIKARON_LINK_DEFAULT_ON: bool = true;
 
-pub const JUDGE_REGISTRIES: Slot<&[Registry]> = Slot::Undetermined {
-    born_in: "registry deployment",
-    why: "galeed.roster/1 defines the registry log shapes but pins no address; no mainnet GaleedRegistry address is published",
-};
+pub const JUDGE_REGISTRIES: Slot<&[Registry]> = Slot::Fixed(JUDGE_REGISTRIES_MAINNET);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Registry {
     pub address: &'static str,
     pub from_block: u64,
 }
+
+pub const JUDGE_REGISTRIES_MAINNET: &[Registry] = &[Registry { address: "0x5da2894fc5260832330305f50f948401b3c904d8", from_block: 26_496_122 }];
 
 pub const JUDGE_REGISTRIES_SEPOLIA: &[Registry] = &[Registry { address: "0x5da2894fc5260832330305f50f948401b3c904d8", from_block: 11_936_067 }];
 
@@ -654,12 +653,11 @@ mod tests {
     }
 
     #[test]
-    fn four_slots_are_declared_and_one_is_still_unfilled() {
-        let rows = unfilled_slots();
-        assert_eq!(rows.len(), 1);
-        assert!(rows.iter().any(|r| r.name == "JUDGE_REGISTRIES"));
-        assert!(rows.iter().all(|r| r.name != "MULTICALL3" && r.name != "ENDPOINT_TABLE_FACTORY_SAMPLE" && r.name != "SETTLEMENT_TOKEN_ADDRESSES"));
-        assert!(rows.iter().all(|r| !r.why.is_empty() && !r.born_in.is_empty()));
+    fn four_slots_are_declared_and_every_one_is_filled() {
+        assert!(unfilled_slots().is_empty());
+        let open: Slot<u8> = Slot::Undetermined { born_in: "a later release", why: "no value is published yet" };
+        let row = slot_row("OPEN", &open).expect("an undetermined slot is listed");
+        assert_eq!((row.name, row.born_in, row.why), ("OPEN", "a later release", "no value is published yet"));
     }
 
     #[test]
@@ -725,6 +723,10 @@ mod tests {
         assert_eq!(from_in(JUDGE_REGISTRIES_SEPOLIA, &sepolia.address.to_ascii_uppercase().replacen("0X", "0x", 1)), 11_936_067);
         assert_eq!(from_in(JUDGE_REGISTRIES_SEPOLIA, "0x118ace67048091c8a811404a00a97ed67c3a402d"), 0, "旧址不再登记");
         assert_eq!(from_in(&[], sepolia.address), 0);
+        let mainnet = JUDGE_REGISTRIES_MAINNET[0];
+        assert_eq!(mainnet.address, sepolia.address, "the registry stands at one address on both networks");
+        assert_eq!(from_in(JUDGE_REGISTRIES_MAINNET, mainnet.address), 26_496_122);
+        assert_eq!(JUDGE_REGISTRIES.get().copied(), Some(JUDGE_REGISTRIES_MAINNET));
     }
 
     #[test]
@@ -739,8 +741,10 @@ mod tests {
 
     #[test]
     fn an_undetermined_slot_hands_out_no_value() {
-        assert!(JUDGE_REGISTRIES.get().is_none());
-        assert!(JUDGE_REGISTRIES.is_undetermined());
+        let open: Slot<&[Registry]> = Slot::Undetermined { born_in: "a later release", why: "no value is published yet" };
+        assert!(open.get().is_none());
+        assert!(open.is_undetermined());
+        assert!(!JUDGE_REGISTRIES.is_undetermined());
     }
 
     #[test]
