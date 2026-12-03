@@ -117,7 +117,7 @@ fn dead() -> String {
 }
 
 fn table(list: &[String]) -> Table {
-    Table::new(list.to_vec()).expect("a table")
+    Table::new(1, list.to_vec()).expect("a table")
 }
 
 #[test]
@@ -179,7 +179,7 @@ fn the_home_read_failure_toast_names_no_key() {
 fn a_node_item_that_does_not_read_is_said_by_its_length() {
     const IN: &str = "k3yInTheItem55";
     for item in [format!("http://127.0.0.1:1/{IN} x"), format!("ftp://127.0.0.1:1/{IN}"), format!("http://user:{IN}@127.0.0.1:1/"), format!("http://127.0.0.1:1?apikey={IN}")] {
-        let said = Table::new(vec![item.clone()]).expect_err("refused").detail();
+        let said = Table::new(1, vec![item.clone()]).expect_err("refused").detail();
         assert!(!said.contains(IN), "{item}: the key is said: {said}");
         assert!(said.contains(&format!("({} 字节)", item.len())), "{item}: said by its length: {said}");
     }
@@ -225,7 +225,7 @@ fn rpc_node(answer: fn(&str) -> Option<String>) -> String {
 }
 
 fn eps(urls: &[&String]) -> Table {
-    Table::new(urls.iter().map(|u| u.to_string()).collect()).expect("a table")
+    Table::new(1, urls.iter().map(|u| u.to_string()).collect()).expect("a table")
 }
 
 fn quick() {
@@ -261,6 +261,13 @@ fn node_at_240(m: &str) -> Option<String> {
         other => return node_at_256(other),
     })
 }
+
+fn node_at_240_late(m: &str) -> Option<String> {
+    if m == "eth_blockNumber" {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+    node_at_240(m)
+}
 fn node_at_128(m: &str) -> Option<String> {
     Some(match m {
         "eth_blockNumber" => "\"0x80\"".into(),
@@ -279,6 +286,14 @@ fn the_head_is_the_smallest_and_a_node_too_far_behind_is_named() {
     assert!(f.detail().contains(&far) && f.detail().contains("128") && f.detail().contains("256"), "{}", f.detail());
     let gone = dead();
     assert_eq!(head_block(&eps(&[&gone, &high])).expect("a head").0, 0x100);
+}
+
+#[test]
+fn where_one_answer_is_enough_the_head_is_still_the_smallest_every_node_reached() {
+    quick();
+    let (high, late) = (rpc_node(node_at_256), rpc_node(node_at_240_late));
+    let _one = eravon_chain::endpoints::one_answer();
+    assert_eq!(head_block(&eps(&[&high, &late])).expect("a head"), (0xf0, 2), "the node a few blocks behind and later to answer still sets the head");
 }
 
 #[test]

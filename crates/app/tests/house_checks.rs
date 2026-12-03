@@ -92,7 +92,7 @@ fn plain_copies(code: &str) -> usize {
 fn the_places_are_set_only_where_the_data_root_is_bound() {
     let mut found: Vec<(String, usize)> = shipped().into_iter().map(|(n, c)| (n, c.matches("places::set(").count())).filter(|(_, k)| *k > 0).collect();
     found.sort();
-    assert_eq!(found, vec![("eravon-vault/src/records.rs".to_string(), 1), ("eravon-vault/src/testing.rs".to_string(), 1)], "places are set where the data root is bound, and in the test support");
+    assert_eq!(found, vec![("app/src/cli_port.rs".to_string(), 1), ("eravon-vault/src/records.rs".to_string(), 1), ("eravon-vault/src/testing.rs".to_string(), 1)], "places are set where the data root is bound, by the command line's --data on the desktop's actions, and in the test support");
     let records = code_only(&read_src_file("eravon-vault/src/records.rs").expect("读得出"));
     assert!(body_of(&records, "pub fn bind(").is_some_and(|b| b.contains("places::set(")), "the one shipped call is `bind`'s");
     let lib = read_src_file("eravon-vault/src/lib.rs").expect("读得出");
@@ -440,11 +440,11 @@ fn the_wizard_seat_step_goes_to_its_seat_and_never_waits_on_the_switch() {
 
 #[test]
 fn a_case_is_rebuilt_under_the_row_one_place_picks() {
-    let own_pick = |body: &str| body.contains("generation_of_logic") || body.contains("past_rows()") || body.contains("made_under");
+    let own_pick = |body: &str| body.contains("generation_of_logic") || body.contains("past_rows(") || body.contains("made_under");
     assert!(own_pick("let l = made_under(&x, w.logic); rebuild(t, l)"), "the counter sees a caller's own pick");
     let scan = code_only(&read_src_file("eravon-scan/src/scan.rs").expect("scan.rs"));
     let entry = body_of(&scan, "pub fn rebuild<").expect("rebuild");
-    assert!(entry.contains("rebuild_among(") && entry.contains("past_rows()"), "{entry}");
+    assert!(entry.contains("rebuild_among(") && entry.contains("past_rows(chain_id)"), "{entry}");
     let among = body_of(&scan, "pub fn rebuild_among<").expect("rebuild_among");
     assert!(among.contains("row_of(") && among.contains("traced_init("), "{among}");
     for (file, head) in [
