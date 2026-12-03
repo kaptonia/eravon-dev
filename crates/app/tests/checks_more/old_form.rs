@@ -117,14 +117,12 @@ fn every_chain_the_home_makes_stands_as_earlier() {
 #[test]
 fn the_homes_own_files_reach_no_writing_chain_port() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let manifest = std::fs::read_to_string(root.join("tools/family/family-components.json")).expect("the family manifest reads");
+    let manifest = std::fs::read_to_string(root.join("family-components.json")).expect("the family manifest reads");
     let v = eravon::json::parse(manifest.as_bytes()).ok().expect("json");
     let mut homes: Vec<String> = Vec::new();
     for c in v.member("components").and_then(|x| x.as_arr()).expect("components") {
         for h in c.member("home").and_then(|x| x.as_arr()).expect("home") {
-            if let Some(p) = h.as_str().or_else(|| h.member("path").and_then(|x| x.as_str())) {
-                homes.push(p.to_string());
-            }
+            homes.push(h.as_str().expect("a home is a path").to_string());
         }
     }
     let banned: Vec<String> = [["write", "_chain"], ["put_", "write"], ["drop_", "write"], ["can_", "anchor"], ["Standing::", "Write"]].iter().map(|p| p.concat()).collect();
@@ -190,14 +188,12 @@ fn a_released_home_opened_writable_is_written_once_in_the_chain_set_form_and_a_r
 #[test]
 fn only_the_chains_module_adds_or_drops_a_chain_of_the_home() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let manifest = std::fs::read_to_string(root.join("tools/family/family-components.json")).expect("the family manifest reads");
+    let manifest = std::fs::read_to_string(root.join("family-components.json")).expect("the family manifest reads");
     let v = eravon::json::parse(manifest.as_bytes()).ok().expect("json");
     let mut homes: Vec<String> = Vec::new();
     for c in v.member("components").and_then(|x| x.as_arr()).expect("components") {
         for h in c.member("home").and_then(|x| x.as_arr()).expect("home") {
-            if let Some(p) = h.as_str().or_else(|| h.member("path").and_then(|x| x.as_str())) {
-                homes.push(p.to_string());
-            }
+            homes.push(h.as_str().expect("a home is a path").to_string());
         }
     }
     let the_one = "crates/eravon-vault/src/chains.rs";

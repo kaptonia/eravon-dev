@@ -1,29 +1,13 @@
 mod common;
 
-use std::path::Path;
-
 use common::{Home, PIN};
 
 const SELLER: &str = "0x1967d6cea47d32a74894aec89dfe9c483bf1a4bd";
 
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("a directory");
-    for e in std::fs::read_dir(from).expect("the fixture reads").flatten() {
-        let (src, dst) = (e.path(), to.join(e.file_name()));
-        if src.is_dir() {
-            copy_tree(&src, &dst);
-        } else {
-            std::fs::copy(&src, &dst).expect("a fixture file copies");
-        }
-    }
-}
-
 #[test]
 fn a_chain_with_no_node_left_lists_its_orders_from_this_machine_said_as_not_read() {
     let mut h = Home::bare("no-node");
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/earlier-shop");
-    copy_tree(&fixture.join("home"), &h.home);
-    copy_tree(&fixture.join("data"), &h.data);
+    h.lay_released("tests/fixtures/earlier-shop");
     h.address = SELLER.into();
     // SAFETY: this test is the only one in its process; the in-process reads and writes below take the home it names.
     unsafe { std::env::set_var(eravon_os::HOME_VAR, &h.home) };

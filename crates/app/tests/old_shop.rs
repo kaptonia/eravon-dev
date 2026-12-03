@@ -1,25 +1,11 @@
 mod common;
 
-use std::path::Path;
-
 use common::{Home, PIN};
 
 const NOW: &str = "1796079300";
 const SELLER: &str = "0x1967d6cea47d32a74894aec89dfe9c483bf1a4bd";
 const FORMER: &str = "0x98e503f35d0a019cb0a251ad243a4ccfcf371f46";
 const PRODUCT: &str = "p1796079246";
-
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("a directory");
-    for e in std::fs::read_dir(from).expect("the fixture reads").flatten() {
-        let (src, dst) = (e.path(), to.join(e.file_name()));
-        if src.is_dir() {
-            copy_tree(&src, &dst);
-        } else {
-            std::fs::copy(&src, &dst).expect("a fixture file copies");
-        }
-    }
-}
 
 fn group_of(list: &common::Ran) -> (String, u64) {
     match list.out.member("products") {
@@ -35,9 +21,7 @@ fn group_of(list: &common::Ran) -> (String, u64) {
 #[test]
 fn a_shop_the_earlier_release_kept_after_an_order_and_a_rotation_reads_whole_and_keeps_its_chain_once_a_second_lands() {
     let mut h = Home::bare("old-shop");
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/earlier-shop");
-    copy_tree(&fixture.join("home"), &h.home);
-    copy_tree(&fixture.join("data"), &h.data);
+    h.lay_released("tests/fixtures/earlier-shop");
     h.address = SELLER.into();
     let list = |h: &Home| h.run(&["seller-product-list", "--data", h.data_s(), "--writer", "t", "--now", NOW, "--passcode", PIN], |_| {});
     let first = list(&h);

@@ -116,6 +116,17 @@ fn dead() -> String {
     format!("http://127.0.0.1:{port}")
 }
 
+fn hangs_up() -> String {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let port = l.local_addr().expect("addr").port();
+    std::thread::spawn(move || {
+        for s in l.incoming().flatten() {
+            drop(s);
+        }
+    });
+    format!("http://127.0.0.1:{port}")
+}
+
 fn table(list: &[String]) -> Table {
     Table::new(1, list.to_vec()).expect("a table")
 }
@@ -125,11 +136,12 @@ fn a_key_in_a_node_address_is_in_no_sentence() {
     eravon_chain::patience::set_waits(Some(std::time::Duration::ZERO));
     let t = Http::with_timeout(std::time::Duration::from_secs(5));
     let gone = dead();
+    let silent = hangs_up();
     let path = |at: &str| format!("{at}/v3/{KEY}");
     let forms: Vec<(&str, Vec<String>)> = vec![
         ("deadInPath", vec![path(&gone)]),
         ("deadInQuery", vec![format!("{gone}/rpc?apikey={KEY}")]),
-        ("aliveBesideDead", vec![path(&gone), path(&node(live))]),
+        ("aliveBesideDead", vec![path(&silent), path(&node(live))]),
         ("refusingInPath", vec![path(&node(refusing))]),
         ("statusInPath", vec![path(&node(status))]),
         ("malformedInPath", vec![path(&node(malformed))]),
@@ -299,7 +311,7 @@ fn where_one_answer_is_enough_the_head_is_still_the_smallest_every_node_reached(
 #[test]
 fn a_silent_node_is_passed_over_named_and_the_reading_is_single_source() {
     quick();
-    let (live, gone) = (rpc_node(node_at_256), dead());
+    let (live, gone) = (rpc_node(node_at_256), hangs_up());
     let on = eps(&[&gone, &live]);
     let _ = on.chain.set(31337);
     let (wei, r) = balance(&on).expect("a balance");

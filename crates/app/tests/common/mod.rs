@@ -245,6 +245,13 @@ impl Home {
         Home { root, home, data, address: String::new() }
     }
 
+    pub fn lay_released(&self, fixture: &str) {
+        let at = Path::new(env!("CARGO_MANIFEST_DIR")).join(fixture);
+        let machine = at.join("home").join("Library").join("Application Support").join("ERAVON");
+        copy_tree(&machine, &eravon_os::machine::default_dir(&self.home));
+        copy_tree(&at.join("data"), &self.data);
+    }
+
     pub fn data_s(&self) -> &str {
         self.data.to_str().expect("utf-8")
     }
@@ -389,4 +396,16 @@ pub fn terms_block(dir: &Path) -> PathBuf {
     let p = dir.join("block.json");
     std::fs::write(&p, block).expect("a block file");
     p
+}
+
+pub fn copy_tree(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).expect("a directory");
+    for e in std::fs::read_dir(from).expect("the fixture reads").flatten() {
+        let (src, dst) = (e.path(), to.join(e.file_name()));
+        if src.is_dir() {
+            copy_tree(&src, &dst);
+        } else {
+            std::fs::copy(&src, &dst).expect("a fixture file copies");
+        }
+    }
 }

@@ -7,18 +7,6 @@ use common::{Home, PIN};
 const NOW: &str = "1758413000";
 const OLD_ID: &str = "p1758412900";
 
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("a directory");
-    for e in std::fs::read_dir(from).expect("the fixture reads").flatten() {
-        let (src, dst) = (e.path(), to.join(e.file_name()));
-        if src.is_dir() {
-            copy_tree(&src, &dst);
-        } else {
-            std::fs::copy(&src, &dst).expect("a fixture file copies");
-        }
-    }
-}
-
 fn record_of(dir: &Path) -> Option<PathBuf> {
     for e in std::fs::read_dir(dir).ok()?.flatten() {
         let p = e.path();
@@ -43,9 +31,7 @@ fn row_of(list: &common::Ran) -> eravon::json::Value {
 #[test]
 fn a_product_the_earlier_release_wrote_reads_as_its_own_group_unchanged_and_keeps_its_cells_once_a_second_chain_lands() {
     let mut h = Home::bare("old-bytes");
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/earlier-home");
-    copy_tree(&fixture.join("home"), &h.home);
-    copy_tree(&fixture.join("data"), &h.data);
+    h.lay_released("tests/fixtures/earlier-home");
     h.address = "0x98e503f35d0a019cb0a251ad243a4ccfcf371f46".into();
     let record = record_of(&h.data).expect("the old product record is on disk");
     let before = std::fs::read(&record).expect("readable");

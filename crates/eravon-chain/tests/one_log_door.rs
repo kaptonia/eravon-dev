@@ -74,7 +74,7 @@ fn every_log_read_outside_the_chain_crate_goes_through_the_one_door_that_names_i
     assert!(files.len() > 100, "the walk found the product: {}", files.len());
     let raw: Vec<String> = files
         .iter()
-        .filter(|p| !p.strip_prefix(&root).is_ok_and(|r| family.contains(&format!("\"{}\"", r.display()))))
+        .filter(|p| !p.strip_prefix(&root).is_ok_and(|r| family.contains(&format!("\"{}\"", r.components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/")))))
         .flat_map(|p| {
             let body = shipped(&std::fs::read_to_string(p).unwrap_or_default());
             RAW.iter().filter(|r| body.contains(**r)).map(|r| format!("{} {r}", p.display())).collect::<Vec<_>>()
