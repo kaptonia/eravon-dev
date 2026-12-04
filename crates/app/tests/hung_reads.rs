@@ -56,6 +56,7 @@ fn a_hung_node_costs_the_reads_before_a_send_one_bound_a_question() {
     let well = three(false);
     let (plain, _) = dry(&h, &[&well[0], &well[1], &well[2]]);
     assert_eq!(plain.code, 0, "{} {}", plain.text, plain.err);
+    well.iter().for_each(Node::settled);
     let asked = |n: &Node| POINT.iter().map(|m| n.asked(m)).sum::<usize>();
     assert!(well.iter().map(asked).all(|n| (3..=6).contains(&n)), "each node asked the point reads: {:?}", well.iter().map(asked).collect::<Vec<_>>());
     let h = Home::new("hung-guard-hung");
@@ -63,6 +64,7 @@ fn a_hung_node_costs_the_reads_before_a_send_one_bound_a_question() {
     let (r, took) = dry(&h, &[&hung[0], &hung[1], &hung[2]]);
     assert_eq!(r.code, 0, "{} {}", r.text, r.err);
     assert_eq!(but_nodes(&r.out), but_nodes(&plain.out), "the same answer as when all three answer");
+    hung[2].settled();
     let held = hung[2].held.lock().unwrap().len() as u32;
     assert!(held > 0 && took < eravon_chain::send::ONE_ASK * held + Duration::from_secs(5), "within its hung questions' bounds: {took:?} for {held}");
 }

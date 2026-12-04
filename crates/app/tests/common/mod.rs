@@ -1,10 +1,10 @@
 #![allow(dead_code)]
 
 use std::io::{Read, Write};
-use std::net::TcpListener;
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 
 pub const BIN: &str = env!("CARGO_BIN_EXE_eravon");
 
@@ -63,6 +63,20 @@ pub struct Node {
     pub questions: Arc<Mutex<Vec<(String, String)>>>,
     pub raws: Arc<Mutex<Vec<Vec<u8>>>>,
     pub held: Arc<Mutex<Vec<std::time::Duration>>>,
+    at: SocketAddr,
+    open: Arc<(Mutex<usize>, Condvar)>,
+}
+
+const SETTLE: &str = "settle";
+
+struct Leaves(Arc<(Mutex<usize>, Condvar)>);
+
+impl Drop for Leaves {
+    fn drop(&mut self) {
+        let (n, gone) = &*self.0;
+        *n.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+        gone.notify_all();
+    }
 }
 
 impl Node {
@@ -77,6 +91,20 @@ impl Node {
     }
     pub fn broadcasts(&self) -> usize {
         self.raws.lock().unwrap_or_else(|e| e.into_inner()).len()
+    }
+    pub fn settled(&self) {
+        let mut s = TcpStream::connect(self.at).expect("the node takes a connection");
+        let body = format!("{{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"{SETTLE}\",\"params\":[]}}");
+        s.write_all(format!("POST / HTTP/1.1\r\nContent-Length: {}\r\n\r\n{body}", body.len()).as_bytes()).expect("the node reads");
+        let mut back = Vec::new();
+        let _ = s.read_to_end(&mut back);
+        assert!(!back.is_empty(), "the node took every connection made before this one");
+        drop(s);
+        let (n, gone) = &*self.open;
+        let mut left = n.lock().unwrap_or_else(|e| e.into_inner());
+        while *left > 0 {
+            left = gone.wait(left).unwrap_or_else(|e| e.into_inner());
+        }
     }
     pub fn hash(&self, n: usize) -> String {
         eravon::hexfmt::encode(&eravon::cryptox::keccak256(&self.raws.lock().unwrap_or_else(|e| e.into_inner())[n]))
@@ -125,15 +153,24 @@ pub fn node() -> Node {
     let raws: Arc<Mutex<Vec<Vec<u8>>>> = Arc::default();
     let questions: Arc<Mutex<Vec<(String, String)>>> = Arc::default();
     let held: Arc<Mutex<Vec<std::time::Duration>>> = Arc::default();
-    let (sc, a, r, q, hd) = (scene.clone(), asked.clone(), raws.clone(), questions.clone(), held.clone());
+    let at = l.local_addr().expect("addr");
+    let open: Arc<(Mutex<usize>, Condvar)> = Arc::default();
+    let (sc, a, r, q, hd, op) = (scene.clone(), asked.clone(), raws.clone(), questions.clone(), held.clone(), open.clone());
     std::thread::spawn(move || {
         for s in l.incoming().flatten() {
             let (sc, a, r, q, hd) = (sc.clone(), a.clone(), r.clone(), q.clone(), hd.clone());
+            *op.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+            let leaves = Leaves(op.clone());
             std::thread::spawn(move || {
+                let _leaves = leaves;
                 let mut s = s;
                 let Some(body) = body_of(&mut s) else { return };
                 let req = eravon::json::parse(body.as_bytes()).unwrap_or(eravon::json::Value::Null);
                 let method = req.member("method").and_then(|m| m.as_str()).unwrap_or("").to_string();
+                if method == SETTLE {
+                    let _ = s.write_all(b"HTTP/1.1 200 X\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    return;
+                }
                 let params: Vec<eravon::json::Value> = match req.member("params") {
                     Some(eravon::json::Value::Arr(p)) => p.clone(),
                     _ => Vec::new(),
@@ -215,7 +252,7 @@ pub fn node() -> Node {
             });
         }
     });
-    Node { url, scene, asked, questions, raws, held }
+    Node { url, scene, asked, questions, raws, held, at, open }
 }
 
 pub struct Home {
