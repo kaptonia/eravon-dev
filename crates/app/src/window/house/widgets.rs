@@ -100,7 +100,7 @@ mod qr_one_door {
         let pats = [concat!("qr::", "encode("), concat!("paint::", "qr(")];
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut dirs = vec![root.clone()];
-        let mut hits: Vec<String> = Vec::new();
+        let mut hits: Vec<(std::path::PathBuf, usize)> = Vec::new();
         while let Some(d) = dirs.pop() {
             for e in std::fs::read_dir(&d).expect("读得到源").flatten() {
                 let p = e.path();
@@ -109,7 +109,7 @@ mod qr_one_door {
                 } else if p.extension().is_some_and(|x| x == "rs") {
                     let text = std::fs::read_to_string(&p).unwrap_or_default();
                     for pat in pats {
-                        hits.extend(text.match_indices(pat).map(|(i, _)| format!("{}@{i}", p.strip_prefix(&root).unwrap_or(&p).display())));
+                        hits.extend(text.match_indices(pat).map(|(i, _)| (p.strip_prefix(&root).unwrap_or(&p).to_path_buf(), i)));
                     }
                 }
             }
@@ -117,8 +117,9 @@ mod qr_one_door {
         let here = include_str!("widgets.rs");
         let start = here.find(concat!("pub(in crate::window) fn ", "qr_plate(")).expect("qr_plate 在");
         let end = start + here[start..].find("\n}\n").expect("qr_plate 的尾");
-        let ok = |h: &String| h.rsplit_once('@').is_some_and(|(f, i)| (f.ends_with("widgets.rs") && i.parse::<usize>().is_ok_and(|i| (start..end).contains(&i))) || f.ends_with("shown/figure.rs"));
-        let outside: Vec<&String> = hits.iter().filter(|h| !ok(h)).collect();
+        let figure = std::path::Path::new("shown").join("figure.rs");
+        let ok = |(f, i): &(std::path::PathBuf, usize)| (f.ends_with("widgets.rs") && (start..end).contains(i)) || f.ends_with(&figure);
+        let outside: Vec<String> = hits.iter().filter(|h| !ok(h)).map(|(f, i)| format!("{}@{i}", f.display())).collect();
         assert!(outside.is_empty(), "codes made outside the plate: {outside:?}");
         assert_eq!(hits.len(), 2, "one door encodes for the window and the phone, the plate paints once");
     }

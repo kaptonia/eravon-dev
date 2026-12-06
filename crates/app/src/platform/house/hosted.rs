@@ -59,8 +59,9 @@ mod tests {
         let out = std::env::temp_dir().join("eravon-outbox").to_string_lossy().into_owned();
         assert_eq!(super::set_outbox(&out), Ok(()));
         assert_eq!(super::set_outbox(&out), Ok(()), "the same again is no change");
-        let e = super::set_outbox("/elsewhere").expect_err("a different one");
-        assert!(e.contains("already") && e.contains("/elsewhere"), "{e}");
+        let other = std::env::temp_dir().join("eravon-outbox-other").to_string_lossy().into_owned();
+        let e = super::set_outbox(&other).expect_err("a different one");
+        assert!(e.contains("already") && e.contains(&format!("{other:?}")), "{e}");
         assert_eq!(super::downloads_dir("/home/x"), out, "the first stands");
     }
 
