@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.nio.file.Files
 
 plugins {
     id("com.android.application")
@@ -12,9 +13,17 @@ val product: File = rootDir.parentFile
 val rustDir: File = File(rootDir, "rust")
 val cargoToml: String = File(product, "Cargo.toml").readText()
 val productVersion: String = Regex("""(?m)^version\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"""").find(cargoToml)!!.groupValues[1]
-val versionParts: List<Int> = productVersion.split('.').map(String::toInt)
-check(versionParts[1] in 0..99 && versionParts[2] in 0..99) { "minor and patch must each stay under 100: $productVersion" }
-val productCode: Int = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+val androidBuild = 1
+
+fun androidVersion(product: String, build: Int): Pair<Int, String> {
+    val parts = product.split('.').map(String::toInt)
+    if (parts.size != 3 || parts[1] !in 0..99 || parts[2] !in 0..99) throw GradleException("minor and patch must each stay under 100: $product")
+    if (build !in 1..99) throw GradleException("the Android build number must be 1 to 99, not $build")
+    val code = (parts[0] * 10000 + parts[1] * 100 + parts[2]) * 100 + build
+    return code to if (build == 1) product else "$product ($build)"
+}
+
+val appVersion: Pair<Int, String> = androidVersion(productVersion, androidBuild)
 val bundleId: String = Regex("""pub const BUNDLE_ID: &str = "([^"]+)";""").find(File(product, "crates/eravon-literals/src/literals.rs").readText())!!.groupValues[1]
 
 val androidTarget = "aarch64-linux-android"
@@ -26,6 +35,8 @@ val bindingsHome: File = file("src/main/kotlin")
 fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotEmpty() }
 
 fun cargoTargetDir(): File = env("CARGO_TARGET_DIR")?.let { if (File(it).isAbsolute) File(it) else File(rustDir, it) } ?: File(rustDir, "target")
+
+val stableRoot = File("/tmp/eravon-android")
 
 fun hostTag(): String {
     val os = System.getProperty("os.name").lowercase()
@@ -48,7 +59,9 @@ fun remaps(): List<String> {
     (env("CARGO_HOME") ?: home?.let { "$it/.cargo" })?.let { pairs += it to "/cargo" }
     (env("RUSTUP_HOME") ?: home?.let { "$it/.rustup" })?.let { pairs += it to "/rustup" }
     pairs += product.canonicalPath to "/eravon"
+    pairs += stableRoot.path to "/eravon"
     pairs += cargoTargetDir().canonicalPath to "/target"
+    if (env("CARGO_TARGET_DIR") == null) pairs += File(stableRoot, "android/rust/target").path to "/target"
     return pairs.map { (from, to) -> "--remap-path-prefix=$from=$to" }
 }
 
@@ -108,7 +121,12 @@ val cargoAndroid = tasks.register<Exec>("cargoAndroid") {
     dependsOn(gradleNotices)
     workingDir = rustDir
     executable = env("CARGO") ?: "cargo"
-    args("build", "--release", "--locked", "--target", androidTarget, "-p", "eravon-mobile", "--lib", "--config", "target.$androidTarget.rustflags=${tomlList(remaps())}")
+    args("build", "--release", "--locked", "--manifest-path", File(stableRoot, "android/rust/Cargo.toml").path, "--target", androidTarget, "-p", "eravon-mobile", "--lib", "--config", "target.$androidTarget.rustflags=${tomlList(remaps())}")
+    doFirst {
+        val link = stableRoot.toPath()
+        Files.deleteIfExists(link)
+        Files.createSymbolicLink(link, product.canonicalFile.toPath())
+    }
     val bin = ndkBin()
     val clang = File(bin, "$androidTarget$androidApi-clang").path
     environment("CC_aarch64_linux_android", clang)
@@ -188,8 +206,8 @@ android {
         applicationId = bundleId
         minSdk = 30
         targetSdk = 35
-        versionCode = productCode
-        versionName = productVersion
+        versionCode = appVersion.first
+        versionName = appVersion.second
         ndk {
             abiFilters += "arm64-v8a"
         }
@@ -222,6 +240,14 @@ android {
         checkReleaseBuilds = false
     }
 
+    testOptions {
+        unitTests.all { test ->
+            for (product in listOf("0.1.2", "0.1.3")) for (build in listOf(0, 1, 2, 99, 100)) {
+                test.systemProperty("eravon.androidVersion.$product.$build", runCatching { androidVersion(product, build) }.fold({ (c, n) -> "$c $n" }, { "refused: ${it.message}" }))
+            }
+        }
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -251,4 +277,5 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.google.zxing:core:3.5.3")
+    testImplementation("junit:junit:4.13.2")
 }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +58,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private val ROW_PAD = Modifier.padding(start = 16.dp, end = 24.dp, top = 12.dp, bottom = 12.dp)
+
+@Composable
+fun Selectable(modifier: Modifier = Modifier, content: @Composable () -> Unit) = SelectionContainer(modifier = modifier, content = content)
 
 @Composable
 fun shadeColor(shade: String): Pair<Color, Color> {
@@ -101,8 +105,8 @@ fun Kv(k: String, v: String, mono: Boolean = false, quiet: Boolean = false, copy
     val stack = stacked ?: (sub.isNotEmpty() || longValue(v))
     val valueColor = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
     val value = @Composable { align: TextAlign ->
-        if (v.isNotEmpty()) Text(v, fontSize = 14.sp, lineHeight = 20.sp, fontFamily = if (mono) FontFamily.Monospace else null, color = valueColor, textAlign = align)
-        if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align, modifier = Modifier.padding(top = 2.dp))
+        if (v.isNotEmpty()) Selectable { Text(v, fontSize = 14.sp, lineHeight = 20.sp, fontFamily = if (mono) FontFamily.Monospace else null, color = valueColor, textAlign = align) }
+        if (sub.isNotEmpty()) Selectable(Modifier.padding(top = 2.dp)) { Text(sub, fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align) }
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -146,17 +150,17 @@ fun Banner(text: String, icon: ImageVector = Sym.info, tone: String = "note", he
     }
     var open by remember { mutableStateOf(false) }
     Row(modifier.fillMaxWidth().background(bg, RoundedCornerShape(12.dp)).padding(16.dp), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             if (!head.isNullOrEmpty()) Text(head, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = fg)
-            if (text.isNotEmpty()) Text(text, fontSize = 14.sp, lineHeight = 20.sp, color = fg)
+            if (text.isNotEmpty()) Selectable { Text(text, fontSize = 14.sp, lineHeight = 20.sp, color = fg) }
             if (raw.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp).clickable { open = !open }) {
                     Text(rawTitle.ifEmpty { w("ToastDetail") }, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = fg)
-                    Icon(if (open) Sym.expandLess else Sym.expandMore, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
+                    Icon(if (open) Sym.expandLess else Sym.expandMore, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
-                if (open) Text(raw, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = FontFamily.Monospace, color = fg.copy(alpha = 0.85f), modifier = Modifier.padding(top = 2.dp))
+                if (open) Selectable(Modifier.padding(top = 2.dp)) { Text(raw, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = FontFamily.Monospace, color = fg.copy(alpha = 0.85f)) }
             }
         }
     }
@@ -198,25 +202,25 @@ fun Fold(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun Item(text: String, sub: String = "", lead: ImageVector? = null, leadTint: Color? = null, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null, enabled: Boolean = true, maxLines: Int = Int.MAX_VALUE, tv: String = "", danger: Boolean = false, wrap: Boolean = false, leading: (@Composable () -> Unit)? = null, subTint: Color? = null) {
+fun Item(text: String, sub: String = "", lead: ImageVector? = null, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null, enabled: Boolean = true, maxLines: Int = Int.MAX_VALUE, tv: String = "", danger: Boolean = false, wrap: Boolean = false, leading: (@Composable () -> Unit)? = null, subTint: Color? = null, dense: Boolean = false) {
     val c = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(min = if (sub.isNotEmpty()) 72.dp else 56.dp).let { m -> if (onClick != null && enabled) m.clickable(onClick = onClick) else m }.then(ROW_PAD),
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (sub.isNotEmpty()) 72.dp else if (dense) 48.dp else 56.dp).let { m -> if (onClick != null && enabled) m.clickable(onClick = onClick) else m }.then(ROW_PAD),
     ) {
         val dim = if (enabled) 1f else 0.45f
         if (leading != null) {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { leading() }
             Spacer(Modifier.width(16.dp))
         } else if (lead != null) {
-            Icon(lead, contentDescription = null, tint = (leadTint ?: if (danger) c.error else c.onSurfaceVariant).copy(alpha = dim), modifier = Modifier.size(24.dp))
+            Icon(lead, contentDescription = null, tint = c.onSurfaceVariant.copy(alpha = dim), modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(text, fontSize = 16.sp, lineHeight = 24.sp, maxLines = if (wrap) Int.MAX_VALUE else maxLines, overflow = TextOverflow.Ellipsis, color = (if (danger) c.error else c.onSurface).copy(alpha = dim))
             if (sub.isNotEmpty()) Text(sub, fontSize = 14.sp, lineHeight = 20.sp, color = (subTint ?: c.onSurfaceVariant).copy(alpha = dim))
         }
-        if (tv.isNotEmpty()) Text(tv, fontSize = 14.sp, lineHeight = 20.sp, color = c.onSurfaceVariant.copy(alpha = dim), modifier = Modifier.padding(start = 16.dp))
+        if (tv.isNotEmpty()) Selectable(Modifier.padding(start = 16.dp)) { Text(tv, fontSize = 14.sp, lineHeight = 20.sp, color = c.onSurfaceVariant.copy(alpha = dim)) }
         if (trailing != null) {
             Spacer(Modifier.width(8.dp))
             trailing()
@@ -228,7 +232,7 @@ fun Item(text: String, sub: String = "", lead: ImageVector? = null, leadTint: Co
 fun Chev() = Icon(Sym.chevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
-fun AddRow(text: String, enabled: Boolean = true, onClick: () -> Unit) = Item(text, lead = Sym.add, leadTint = MaterialTheme.colorScheme.primary, enabled = enabled, onClick = onClick)
+fun AddRow(text: String, enabled: Boolean = true, onClick: () -> Unit) = Item(text, lead = Sym.add, enabled = enabled, onClick = onClick)
 
 @Composable
 fun Divided(n: Int, item: @Composable (Int) -> Unit) {
@@ -349,14 +353,14 @@ fun SheetKv(k: String, v: String, mono: Boolean = false, sub: String = "") {
     if (stack) {
         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
             Text(k, fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(v, fontSize = 14.sp, lineHeight = 20.sp, fontFamily = if (mono) FontFamily.Monospace else null, modifier = Modifier.padding(top = 2.dp))
+            Selectable(Modifier.padding(top = 2.dp)) { Text(v, fontSize = 14.sp, lineHeight = 20.sp, fontFamily = if (mono) FontFamily.Monospace else null) }
             if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
         Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(k, fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(16.dp))
-            Text(v, fontSize = 14.sp, lineHeight = 20.sp, fontFamily = if (mono) FontFamily.Monospace else null, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            Selectable(Modifier.weight(1f)) { Text(v, fontSize = 14.sp, lineHeight = 20.sp, fontFamily = if (mono) FontFamily.Monospace else null, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) }
         }
     }
 }
@@ -411,14 +415,16 @@ fun PageHead(title: String, sub: String = "", pill: (@Composable () -> Unit)? = 
 
 @Composable
 fun Prose(text: String, mono: Boolean = false) {
-    Text(
-        text,
-        fontSize = if (mono) 12.sp else 16.sp,
-        lineHeight = if (mono) 18.sp else 24.sp,
-        fontFamily = if (mono) FontFamily.Monospace else null,
-        color = if (mono) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, top = 8.dp, bottom = 8.dp),
-    )
+    Selectable(Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)) {
+        Text(
+            text,
+            fontSize = if (mono) 12.sp else 16.sp,
+            lineHeight = if (mono) 18.sp else 24.sp,
+            fontFamily = if (mono) FontFamily.Monospace else null,
+            color = if (mono) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 fun splitAmount(shown: String): Pair<String, String> {

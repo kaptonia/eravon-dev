@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,9 +43,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -93,22 +94,30 @@ fun SettingsPage(host: Host, act: MainActivity) {
         ProxyPage(host)
         return
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Trouble(ui.troubleOn("settings"))
-        rows(ui).obj("said")?.let { SaidNote(it) }
-        when (settingsAt(ui)) {
-            "identity" -> IdentityPage(host, act)
-            "network" -> NetworkPage(host)
-            "tokens" -> TokensPage(host)
-            "notify" -> NotifyPage(host, act)
-            "data" -> DataPage(host, act)
-            "general" -> GeneralPage(host)
-            "look" -> LookPage(host)
-            "about" -> AboutPage(host)
-            else -> SettingsHome(host)
-        }
-        Gap(32)
+    if (ui.wordsPage.isNotEmpty()) {
+        WordsPage(host)
+        return
     }
+    val at = settingsAt(ui)
+    val page = @Composable {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Trouble(ui.troubleOn("settings"))
+            StripNote(ui)
+            when (at) {
+                "identity" -> IdentityPage(host, act)
+                "network" -> NetworkPage(host)
+                "tokens" -> TokensPage(host)
+                "notify" -> NotifyPage(host, act)
+                "data" -> DataPage(host, act)
+                "general" -> GeneralPage(host)
+                "look" -> LookPage(host)
+                "about" -> AboutPage(host)
+                else -> SettingsHome(host)
+            }
+            if (at != "home") Gap(32)
+        }
+    }
+    if (at == "network") Pull(ui.reading("settings") || ui.reading("sync"), { host.step("refresh") }) { page() } else page()
     Dialogs(host, act)
 }
 
@@ -116,12 +125,12 @@ fun SettingsPage(host: Host, act: MainActivity) {
 private fun SettingsHome(host: Host) {
     val ui = host.ui
     val me = current(ui)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { host.section("identity") }.padding(start = 16.dp, end = 24.dp, top = 12.dp, bottom = 12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { host.section("identity") }.padding(start = 16.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)) {
         Avatar(host, me?.optString("id") ?: "", 56)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(me?.optString("name") ?: "", fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
-            Text(listOfNotNull(ui.vault?.text("anchor")?.let { short(it) }, me?.optString("sub")).joinToString(" · "), fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(me?.optString("name") ?: "", fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(ui.vault?.text("anchor")?.let { short(it) }, me?.optString("sub")).joinToString(" · "), fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Chev()
     }
@@ -130,11 +139,10 @@ private fun SettingsHome(host: Host) {
         for (i in 0 until g.length()) {
             val s = g.optJSONObject(i)
             val id = s.optString("id")
-            Item(s.optString("label"), lead = SECTION_ICON[id], onClick = { if (id == "security") ui.security = true else host.section(id) }, trailing = { Chev() })
+            Item(s.optString("label"), lead = SECTION_ICON[id], onClick = { if (id == "security") ui.security = true else host.section(id) }, trailing = { Chev() }, maxLines = 1, dense = true)
         }
     }
-    Gap(16)
-    Item(w("NavLock"), lead = Sym.lock, onClick = { host.family(JSONObject().put("do", "Lock"), "settings") })
+    Item(w("NavLock"), lead = Sym.lock, onClick = { host.family(JSONObject().put("do", "Lock"), "settings") }, dense = true)
 }
 
 @Composable
@@ -165,9 +173,9 @@ private fun IdentityPage(host: Host, act: MainActivity) {
     Item(w("IdPrimaryTag"), lead = Sym.star, tv = if (me.optBoolean("primary")) w("IdPrimaryThis") else ids.optString("primaryName"))
     if (!me.optBoolean("primary")) Item(w("PrimaryTitle"), lead = Sym.star, onClick = { ui.dialog = "primary" })
     Item(w("IdSwitchTitle"), sub = ids.optString("countWord"), lead = Sym.swapHoriz, enabled = ids.optLong("count") > 1, onClick = { ui.dialog = "switch" })
-    Item(w("IdNewTitle"), lead = Sym.personAdd, onClick = { host.family(JSONObject().put("do", "NewIdentity"), "settings"); ui.wiz.wordsOpen = true; ui.dialog = "new" })
-    Item(w("IdImportTitle"), lead = Sym.uploadFile, onClick = { ui.wiz.importWords = List(12) { "" }; ui.dialog = "import" })
-    Item(w("IdRotate"), lead = Sym.autorenew, enabled = !ui.flying("settings-rotate"), onClick = { ui.letExpire = emptySet(); ui.revoke = emptySet(); ui.keepOn = true; host.step("set-rotate", face = "settings") }, trailing = { if (ui.flying("settings-rotate")) Spin() })
+    Item(w("IdNewTitle"), lead = Sym.personAdd, onClick = { openNew(host) })
+    Item(w("IdImportTitle"), lead = Sym.uploadFile, onClick = { ui.wiz.importWords = List(12) { "" }; ui.newLabel = ""; ui.wordsPage = "import" })
+    Item(w("IdRotate"), lead = Sym.autorenew, enabled = !ui.flying("settings-rotate"), onClick = { host.step("set-rotate", face = "settings") }, trailing = { if (ui.flying("settings-rotate")) Spin() })
     Gap(16)
     Fold(w("ToastDetail")) { KvList(ids.optJSONArray("details"), mono = true) }
     Gap(16)
@@ -175,6 +183,61 @@ private fun IdentityPage(host: Host, act: MainActivity) {
     if (shownSet(ui).obj("rotate")?.optBoolean("open") == true) RotateSheet(host)
     if (ui.key.open) KeySheet(host)
     if (ui.avatarSheet) AvatarSheet(host, act, me.optString("id"))
+}
+
+@Composable
+private fun RotateSheet(host: Host) {
+    val ui = host.ui
+    val r = shownSet(ui).obj("rotate") ?: return
+    val busy = r.optBoolean("busy") || ui.flying("settings-rotate-go")
+    val keep = r.optBoolean("keep")
+    var letExpire by remember { mutableStateOf(emptySet<String>()) }
+    var revoke by remember { mutableStateOf(emptySet<String>()) }
+    val close = { host.closeCard(); ui.wiz.wordsOpen = false }
+    BottomSheet({ if (!busy) close() }, w("IdRotate"), lock = busy) {
+        r.text("fault")?.let { Banner(it, Sym.error, "bad", modifier = Modifier.padding(vertical = 8.dp)) }
+        val newKey = r.text("new")
+        if (r.optBoolean("busy") && !r.has("chains") && newKey == null) Loading()
+        if (newKey == null && r.has("txs")) SheetKv(w("IdRotateTxs"), "${r.optLong("txs")}")
+        SheetKvList(r.optJSONArray("chains"))
+        r.text("local")?.let { Banner(it, Sym.info, "info", modifier = Modifier.padding(top = 12.dp)) }
+        for (x in r.arr("refused").let { a -> (0 until a.length()).map { a.optString(it) } }) Banner(x, Sym.warning, modifier = Modifier.padding(top = 12.dp))
+        r.text("fresh")?.let { Banner(it, Sym.info, "info", modifier = Modifier.padding(top = 12.dp)) }
+        if (newKey == null) {
+            if (keep && r.optBoolean("awaiting")) Banner(w("IdRotateUnfinished"), Sym.info, "info", modifier = Modifier.padding(top = 12.dp))
+            val flip = { on: Boolean -> host.step("set-rotate", "keep" to if (on) "on" else "off", face = "settings") }
+            Item(w("IdRotateKeep"), enabled = !busy, onClick = { flip(!keep) }, trailing = { Switch(checked = keep, onCheckedChange = { flip(it) }, enabled = !busy) })
+            if (keep) {
+                val orders = r.arr("orderIds").let { a -> (0 until a.length()).map { a.optString(it) } }
+                if (orders.isNotEmpty()) Text(w("IdRotateLetExpire"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                for (o in orders) Item(short(o), enabled = !busy, trailing = { Switch(checked = o in letExpire, enabled = !busy, onCheckedChange = { on -> letExpire = if (on) letExpire + o else letExpire - o }) })
+                val items = r.arr("productIds").let { a -> (0 until a.length()).map { a.optString(it) } }
+                if (items.isNotEmpty()) Text(w("IdRotateRevoke"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                for (o in items) Item(o, enabled = !busy, trailing = { Switch(checked = o in revoke, enabled = !busy, onCheckedChange = { on -> revoke = if (on) revoke + o else revoke - o }) })
+            }
+            Trouble(ui.troubleOn("settings"), inset = false)
+            val go = { leave: Boolean ->
+                val args = mutableListOf("v" to if (keep) "on" else "off", "letExpire" to letExpire.joinToString(","), "revoke" to revoke.joinToString(","))
+                if (leave) args += "leave" to "on"
+                host.step("set-rotate-go", *args.toTypedArray(), face = "settings")
+            }
+            SheetKeys(w(if (keep && r.optBoolean("awaiting")) "IdRotateResume" else "IdRotate"), { go(false) }, enabled = !(keep && r.optBoolean("blocked")), busy = busy)
+            if (keep && r.optBoolean("held")) OutlinedButton(onClick = { go(true) }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(56.dp)) { Text(w("IdRotateAnyway"), fontSize = 16.sp) }
+        } else {
+            SheetKv(w("IdAddress"), short(newKey), mono = true)
+            for (x in r.arr("left").let { a -> (0 until a.length()).map { a.optString(it) } }) Banner(x, Sym.warning, modifier = Modifier.padding(top = 12.dp))
+            r.text("backupAgain")?.let {
+                Banner(it, Sym.warning, modifier = Modifier.padding(top = 12.dp))
+                TextButton(onClick = { close(); ui.key.clear(); ui.key.open = true }) { Text(w("IdDoBackupGo")) }
+            }
+            if (r.optBoolean("phrase")) Item(w("IdRotateWords"), lead = Sym.key, onClick = {
+                ui.wiz.wordsOpen = true
+                host.shownWords()
+                ui.wordsPage = "rotate"
+            }, trailing = { Chev() })
+            SheetKeys(w("WizFinish"), close)
+        }
+    }
 }
 
 @Composable
@@ -213,24 +276,24 @@ private fun Dialogs(host: Host, act: MainActivity) {
             dismissButton = { TextButton(onClick = close) { Text(w("CfBack")) } })
         "reveal" -> {
             val shown = ui.vault?.optBoolean("wordsShown") == true
-            LaunchedEffect(shown) { if (shown) ui.wiz.wordsOpen = true }
+            LaunchedEffect(shown) {
+                if (shown) {
+                    ui.wiz.wordsOpen = true
+                    host.shownWords()
+                    ui.wordsPage = "reveal"
+                    close()
+                }
+            }
             val hide = { host.family(JSONObject().put("do", "HideWords"), "settings"); ui.wiz.wordsOpen = false; close() }
             AlertDialog(onDismissRequest = hide, modifier = Modifier.touches(), title = { Text(w("IdWordsTitle")) },
                 text = {
                     Column {
-                        if (shown && ui.wiz.shown.isNotEmpty()) {
-                            Secure()
-                            var open by remember { mutableStateOf(false) }
-                            Banner(w("IdWordsWarn"), Sym.warning, modifier = Modifier.padding(bottom = 8.dp))
-                            CoveredWords(ui.wiz.shown, open, { open = true }, { open = false })
-                        } else {
-                            PinField(pin, !busy) { pin = it }
-                            Busy(busy)
-                            Trouble(ui.troubleOn("settings"), inset = false)
-                        }
+                        PinField(pin, !busy) { pin = it }
+                        Busy(busy)
+                        Trouble(ui.troubleOn("settings"), inset = false)
                     }
                 },
-                confirmButton = { if (!shown) TextButton(onClick = { host.family(JSONObject().put("do", "RevealWords").put("pin", pin), "settings"); pin = "" }, enabled = pin.length == PIN_LEN && !busy) { Text(w("IdWordsTitle")) } else TextButton(onClick = hide) { Text(w("WizFinish")) } },
+                confirmButton = { TextButton(onClick = { host.family(JSONObject().put("do", "RevealWords").put("pin", pin), "settings"); pin = "" }, enabled = pin.length == PIN_LEN && !busy) { Text(w("IdWordsTitle")) } },
                 dismissButton = { TextButton(onClick = hide) { Text(w("CfBack")) } })
         }
         "primary" -> {
@@ -264,42 +327,6 @@ private fun Dialogs(host: Host, act: MainActivity) {
         "switch" -> BottomSheet(close, w("IdSwitchTitle")) {
             for (r in ids.arr("rows").objects()) Item(r.optString("name"), sub = r.optString("sub"), onClick = { host.family(JSONObject().put("do", "SwitchIdentity").put("id", r.optString("id")), "settings"); close() }, trailing = { RadioButton(selected = r.optBoolean("current"), onClick = null) })
         }
-        "new" -> {
-            val fresh = ui.vault?.obj("fresh")
-            val picks = fresh?.arr("picks")?.let { a -> (0 until a.length()).map { a.optInt(it) } }.orEmpty()
-            var answers by remember { mutableStateOf(List(3) { "" }) }
-            val drop = { host.family(JSONObject().put("do", "DropFresh"), "settings"); ui.wiz.wordsOpen = false; close() }
-            AlertDialog(onDismissRequest = { if (!busy) drop() }, modifier = Modifier.touches(), title = { Text(w("IdNewTitle")) },
-                text = {
-                    Secure()
-                    var open by remember { mutableStateOf(false) }
-                    var peek by remember { mutableStateOf(false) }
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CoveredWords(ui.wiz.shown, open, { open = true }, { open = false })
-                        WordsHead(w("FirstVerify"), peek) { peek = !peek }
-                        picks.forEachIndexed { j, at -> WordField(Words.fill("IdWordN", "${at + 1}"), answers[j], { v -> answers = answers.toMutableList().also { it[j] = v.trim() } }, hidden = !peek, enabled = !busy) }
-                        Line(w("IdLabel"), text, { text = it }, enabled = !busy)
-                        Busy(busy)
-                        Trouble(ui.troubleOn("settings"), inset = false)
-                    }
-                },
-                confirmButton = { TextButton(onClick = { host.family(JSONObject().put("do", "ConfirmIdentity").put("answers", JSONArray(answers)).put("label", text.trim()), "settings") { r -> if (r.optBoolean("ok")) { ui.wiz.wordsOpen = false; close() } } }, enabled = picks.isNotEmpty() && answers.all { it.isNotEmpty() } && !busy) { Text(w("IdNewTitle")) } },
-                dismissButton = { TextButton(onClick = drop, enabled = !busy) { Text(w("CfBack")) } })
-        }
-        "import" -> AlertDialog(onDismissRequest = { if (!busy) close() }, modifier = Modifier.touches(), title = { Text(w("IdImportTitle")) },
-            text = {
-                Secure()
-                var peek by remember { mutableStateOf(false) }
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    WordsHead(w("IdTabWords"), peek) { peek = !peek }
-                    WordsGrid(ui.wiz.importWords, !busy, hidden = !peek) { ui.wiz.importWords = it }
-                    Line(w("IdLabel"), text, { text = it }, enabled = !busy)
-                    Busy(busy)
-                    Trouble(ui.troubleOn("settings"), inset = false)
-                }
-            },
-            confirmButton = { TextButton(onClick = { host.family(JSONObject().put("do", "ImportIdentity").put("words", ui.wiz.importWords.joinToString(" ")).put("label", text.trim()), "settings") { r -> if (r.optBoolean("ok")) close() } }, enabled = ui.wiz.importWords.all { it.isNotBlank() } && !busy) { Text(w("IdImportTitle")) } },
-            dismissButton = { TextButton(onClick = close, enabled = !busy) { Text(w("CfBack")) } })
     }
 }
 
@@ -323,51 +350,6 @@ private fun KeySheet(host: Host) {
 }
 
 @Composable
-private fun RotateSheet(host: Host) {
-    val ui = host.ui
-    val r = shownSet(ui).obj("rotate") ?: return
-    val busy = r.optBoolean("busy") || ui.flying("settings-rotate-go")
-    BottomSheet({ if (!busy) { host.closeCard(); ui.wiz.wordsOpen = false } }, w("IdRotate"), lock = busy) {
-        r.text("refused")?.let { Banner(it, Sym.error, "bad", modifier = Modifier.padding(vertical = 8.dp)) }
-        if (r.optBoolean("busy") && !r.has("chains")) Loading()
-        val newKey = r.text("new")
-        if (newKey == null && r.has("txs")) SheetKv(w("IdRotateTxs"), "${r.optLong("txs")}")
-        SheetKvList(r.optJSONArray("chains"))
-        for (x in r.arr("refused").let { a -> (0 until a.length()).map { a.optString(it) } }) Banner(x, Sym.warning, modifier = Modifier.padding(top = 12.dp))
-        if (newKey == null) {
-            if (r.optBoolean("awaiting")) Banner(w("IdRotateUnfinished"), Sym.info, "info", modifier = Modifier.padding(top = 12.dp))
-            Item(w("IdRotateKeep"), enabled = !busy, onClick = { ui.keepOn = !ui.keepOn }, trailing = { Switch(checked = ui.keepOn, onCheckedChange = { ui.keepOn = it }, enabled = !busy) })
-            val orders = r.arr("orderIds").let { a -> (0 until a.length()).map { a.optString(it) } }
-            if (orders.isNotEmpty()) Text(w("IdRotateLetExpire"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-            for (o in orders) Item(short(o), enabled = !busy, trailing = { Switch(checked = o in ui.letExpire, enabled = !busy, onCheckedChange = { on -> ui.letExpire = if (on) ui.letExpire + o else ui.letExpire - o }) })
-            val items = r.arr("productIds").let { a -> (0 until a.length()).map { a.optString(it) } }
-            if (items.isNotEmpty()) Text(w("IdRotateRevoke"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-            for (o in items) Item(o, enabled = !busy, trailing = { Switch(checked = o in ui.revoke, enabled = !busy, onCheckedChange = { on -> ui.revoke = if (on) ui.revoke + o else ui.revoke - o }) })
-            Trouble(ui.troubleOn("settings"), inset = false)
-            val go = { leave: Boolean ->
-                val args = mutableListOf("v" to if (ui.keepOn) "on" else "off", "letExpire" to ui.letExpire.joinToString(","), "revoke" to ui.revoke.joinToString(","))
-                if (leave) args += "leave" to "on"
-                host.step("set-rotate-go", *args.toTypedArray(), face = "settings")
-            }
-            SheetKeys(w(if (r.optBoolean("awaiting")) "IdRotateResume" else "IdRotate"), { go(false) }, busy = busy)
-            if (r.arr("refused").length() > 0 || ui.troubleOn("settings")?.contains("E_ROTATE_HELD") == true) OutlinedButton(onClick = { go(true) }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(56.dp)) { Text(w("IdRotateAnyway"), fontSize = 16.sp) }
-        } else {
-            SheetKv(w("IdAddress"), short(newKey), mono = true)
-            for (x in r.arr("left").let { a -> (0 until a.length()).map { a.optString(it) } }) Banner(x, Sym.warning, modifier = Modifier.padding(top = 12.dp))
-            if (r.optBoolean("phrase")) {
-                Secure()
-                var open by remember { mutableStateOf(false) }
-                Text(w("IdRotateWords"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-                CoveredWords(ui.wiz.shown, open && ui.wiz.shown.isNotEmpty(), { if (ui.wiz.shown.isEmpty()) { ui.wiz.wordsOpen = true; host.shownWords() }; open = true }, { open = false })
-            }
-            Column(Modifier.fillMaxWidth().padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { host.closeCard(); ui.wiz.wordsOpen = false }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(w("WizFinish"), fontSize = 16.sp) }
-            }
-        }
-    }
-}
-
-@Composable
 private fun NetworkPage(host: Host) {
     val ui = host.ui
     val st = rows(ui)
@@ -378,8 +360,6 @@ private fun NetworkPage(host: Host) {
     var kept by remember { mutableStateOf(mapOf<Long, String>()) }
     var restFor by remember { mutableStateOf<JSONObject?>(null) }
     val busy = ui.flying("vault")
-    Gap(8)
-    Item(w("LeftRefresh"), lead = Sym.refresh, enabled = !ui.reading("settings"), onClick = { host.step("refresh") }, trailing = { if (ui.reading("settings")) Spin() })
     for (c in homes) {
         val id = c.optLong("chainId")
         val live = net.firstOrNull { it.optLong("chainId") == id }
@@ -404,7 +384,7 @@ private fun NetworkPage(host: Host) {
     AddRow(w("ChainAddNetwork"), enabled = !busy) { ui.addChain = 0L }
     Item(w("SetProxy"), sub = when (sh.obj("proxy")?.optString("choice")) { "none" -> w("ProxyOff"); "custom" -> sh.obj("proxy")!!.optString("host"); else -> w("ProxySystem") }, onClick = { ui.proxyPage = true }, trailing = { Chev() })
     Item(w("NetRestMode"), enabled = !busy, onClick = { host.family(JSONObject().put("do", "SetRestMode").put("on", !st.optBoolean("restOn")), "settings") }, trailing = { Switch(checked = st.optBoolean("restOn"), enabled = !busy, onCheckedChange = { on -> host.family(JSONObject().put("do", "SetRestMode").put("on", on), "settings") }) })
-    if (sh.optBoolean("pastShown")) Item(w("SetPastCases"), onClick = { host.step("set-past-cases", "v" to if (st.optBoolean("pastCases")) "off" else "on") }, trailing = { Switch(checked = st.optBoolean("pastCases"), onCheckedChange = { on -> host.step("set-past-cases", "v" to if (on) "on" else "off") }) })
+    if (sh.optBoolean("pastShown")) Item(w("SetPastCases"), onClick = { host.setting("set-past-cases", "v" to if (st.optBoolean("pastCases")) "off" else "on") }, trailing = { Switch(checked = st.optBoolean("pastCases"), onCheckedChange = { on -> host.setting("set-past-cases", "v" to if (on) "on" else "off") }) })
     var asks by remember(sh.optLong("logAsks")) { mutableStateOf("${sh.optLong("logAsks")}") }
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
         Line(w("SetLogAsks"), asks, { asks = it.filter(Char::isDigit) })
@@ -518,8 +498,9 @@ private fun TokensPage(host: Host) {
             })
             Line(w("SetTokensDecimals"), dec, { dec = it.filter(Char::isDigit) }, modifier = Modifier.padding(top = 12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { host.step("set-token-decimals", "c" to "$chain", "a" to s.optString("address"), "d" to dec, face = "settings") }, enabled = dec.isNotEmpty() && chain != 0L) { Text(w("ReadNetSave")) }
+                TextButton(onClick = { host.setting("set-token-decimals", "c" to "$chain", "a" to s.optString("address"), "d" to dec) }, enabled = dec.isNotEmpty() && chain != 0L) { Text(w("ReadNetSave")) }
             }
+            StripNote(ui, inset = false)
             Trouble(ui.troubleOn("settings"), inset = false)
             Item(w("KitRemove"), lead = Sym.delete, danger = true, enabled = chain != 0L, onClick = { removing = JSONObject().put("c", chain).put("a", s.optString("address")).put("label", row?.optString("label") ?: "") })
         }
@@ -527,7 +508,7 @@ private fun TokensPage(host: Host) {
     removing?.let { r ->
         AlertDialog(onDismissRequest = { removing = null }, modifier = Modifier.touches(), title = { Text(Words.fill("SetTokensRemoveTitle", r.optString("label"))) },
             text = { SheetKv(w("IdDeleteEffect"), w("SetTokensEffectSays")) },
-            confirmButton = { TextButton(onClick = { host.step("set-token-remove", "c" to "${r.optLong("c")}", "a" to r.optString("a"), face = "settings"); removing = null }) { Text(w("KitRemove"), color = MaterialTheme.colorScheme.error) } },
+            confirmButton = { TextButton(onClick = { host.setting("set-token-remove", "c" to "${r.optLong("c")}", "a" to r.optString("a")); removing = null }) { Text(w("KitRemove"), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { removing = null }) { Text(w("CfBack")) } })
     }
     adding?.let { chain ->
@@ -541,11 +522,29 @@ private fun TokensPage(host: Host) {
                     Line(w("ContractToken"), addr, { addr = it.trim() }, hint = "0x…", enabled = !busy)
                     Line(w("GoodsName"), label, { label = it }, enabled = !busy)
                     if (t.obj("form")?.optBoolean("manual") == true) Line(w("SetTokensDecimals"), dec, { dec = it.filter(Char::isDigit) }, enabled = !busy)
-                    rows(ui).obj("said")?.let { SaidNote(it) }
+                    StripNote(ui)
                 }
             },
-            confirmButton = { BusyText(w("SetTokensAddNav"), busy, addr.isNotEmpty() && label.isNotBlank()) { host.step("set-token-add", "c" to "$chain", "a" to addr, "label" to label, "d" to dec, face = "settings") } },
+            confirmButton = { BusyText(w("SetTokensAddNav"), busy, addr.isNotEmpty() && label.isNotBlank()) { host.setting("set-token-add", "c" to "$chain", "a" to addr, "label" to label, "d" to dec) } },
             dismissButton = { TextButton(onClick = { adding = null }, enabled = !busy) { Text(w("CfBack")) } })
+    }
+}
+
+@Composable
+private fun StripNote(ui: Ui, inset: Boolean = true) {
+    val shown = Strips.visible(ui.strip, System.currentTimeMillis())
+    val at = if (inset) Modifier.padding(horizontal = 16.dp, vertical = 8.dp) else Modifier.padding(vertical = 8.dp)
+    LaunchedEffect(ui.strip.shown?.id) {
+        val s = ui.strip.shown ?: return@LaunchedEffect
+        val ttl = Strips.ttl(s.tone) ?: return@LaunchedEffect
+        delay((s.at + ttl - System.currentTimeMillis()).coerceAtLeast(0))
+        ui.strip = Strips.expired(ui.strip, s.id)
+    }
+    when (shown?.tone) {
+        StripTone.OK -> Banner(shown.text, Sym.checkCircle, "ok", modifier = at)
+        StripTone.BAD -> Banner(shown.text, Sym.error, "bad", modifier = at)
+        StripTone.NOTE -> Banner(shown.text, Sym.info, "info", modifier = at)
+        null -> {}
     }
 }
 
@@ -569,6 +568,17 @@ private fun NotifyPage(host: Host, act: MainActivity) {
         }
     }
     Item(w("PhoneNotifySystem"), sub = w(if (act.notifyAllowed()) "On" else "Off"), onClick = { act.notifySettings() }, trailing = { Icon(Sym.openInNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) })
+    var watching by remember { mutableStateOf(Watch.on(act)) }
+    var turning by remember { mutableStateOf(false) }
+    val flip = { on: Boolean ->
+        turning = true
+        if (on) host.watchOn { ok -> watching = ok; turning = false } else host.watchOff { watching = false; turning = false }
+    }
+    Item(w("PhoneWatch"), sub = w("PhoneWatchSub"), enabled = !turning, onClick = { flip(!watching) }, trailing = { Switch(checked = watching, enabled = !turning, onCheckedChange = { flip(it) }) })
+    val all = st.optBoolean("notifyAll")
+    Head(w("PhoneNotifyKind"))
+    Item(w("PhoneNotifyAct"), leading = { RadioButton(selected = !all, onClick = null) }, onClick = { if (all) host.setting("set-notify-all", "v" to "off") })
+    Item(w("PhoneNotifyAll"), leading = { RadioButton(selected = all, onClick = null) }, onClick = { if (!all) host.setting("set-notify-all", "v" to "on") })
 }
 
 @Composable
@@ -645,7 +655,8 @@ private fun AboutPage(host: Host) {
     val sh = shownSet(ui)
     val v = ui.vault ?: JSONObject()
     Gap(8)
-    Kv(w("Version"), sh.optString("version"))
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Kv(w("Version"), remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty() })
     Kv(w("PhoneLicence"), "MIT")
     Kv(w("SetBaseLock"), sh.optString("base"), mono = true)
     Head(w("SetMissing"))
@@ -664,5 +675,107 @@ private fun Licences() {
     val text = remember { uniffi.eravon_mobile.thirdParty() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Prose(text, mono = true)
+    }
+}
+
+private fun openNew(host: Host) {
+    val ui = host.ui
+    host.family(JSONObject().put("do", "NewIdentity"), "settings")
+    ui.wiz.wordsOpen = true
+    ui.wiz.wordsSeen = false
+    ui.newStep = 1
+    ui.newAnswers = List(3) { "" }
+    ui.newLabel = ""
+    ui.wordsPage = "new"
+}
+
+fun leaveWords(host: Host) {
+    val ui = host.ui
+    when (ui.wordsPage) {
+        "new" -> if (ui.newStep == 2) {
+            ui.newStep = 1
+            ui.newAnswers = List(3) { "" }
+            return
+        }
+    }
+    dropWords(host)
+}
+
+fun dropWords(host: Host) {
+    when (host.ui.wordsPage) {
+        "new" -> host.family(JSONObject().put("do", "DropFresh"), "settings")
+        "reveal" -> host.family(JSONObject().put("do", "HideWords"), "settings")
+    }
+    closeWords(host.ui)
+}
+
+fun closeWords(ui: Ui) {
+    ui.wordsPage = ""
+    ui.newStep = 1
+    ui.wiz.wordsOpen = false
+    ui.wiz.wordsSeen = false
+    ui.wiz.shown = emptyList()
+}
+
+@Composable
+private fun WordsPage(host: Host) {
+    val ui = host.ui
+    val z = ui.wiz
+    val busy = ui.flying("vault")
+    Secure()
+    var open by remember(ui.wordsPage, ui.newStep) { mutableStateOf(ui.wordsPage == "reveal") }
+    val body = @Composable { content: @Composable () -> Unit ->
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
+            content()
+            Trouble(ui.troubleOn("settings"), inset = false)
+            Busy(busy)
+            Gap(16)
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            when {
+                ui.wordsPage == "reveal" || ui.wordsPage == "rotate" -> body {
+                    WordsWarn()
+                    WordBoard(z.shown, open, { open = true }, { open = false })
+                }
+                ui.wordsPage == "import" -> body {
+                    ImportBoard(z.importWords, !busy) { z.importWords = it }
+                    Gap(16)
+                    Line(w("IdLabel"), ui.newLabel, { ui.newLabel = it }, hint = w("IdLabelExample"), enabled = !busy)
+                }
+                ui.newStep == 1 -> body {
+                    StepCount(1, 2)
+                    WordsWarn()
+                    WordBoard(z.shown, open, { open = true; z.wordsSeen = true }, { open = false })
+                }
+                else -> body {
+                    val picks = ui.vault?.obj("fresh")?.arr("picks")?.let { a -> (0 until a.length()).map { a.optInt(it) } }.orEmpty()
+                    StepCount(2, 2)
+                    CheckBoard(picks, ui.newAnswers, !busy) { k, typed -> ui.newAnswers = ui.newAnswers.toMutableList().also { it[k] = typed } }
+                    Gap(16)
+                    Line(w("IdLabel") + " · " + w("ProxyCellOptional"), ui.newLabel, { ui.newLabel = it }, hint = w("IdLabelExample"), enabled = !busy)
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            if (ui.wordsPage == "new") Back(w("WizPrev"), !busy) { leaveWords(host) }
+            Spacer(Modifier.weight(1f))
+            when {
+                ui.wordsPage == "reveal" || ui.wordsPage == "rotate" -> Next(w("WizFinish"), true) { leaveWords(host) }
+                ui.wordsPage == "import" -> Next(w("IdImportTitle"), z.importWords.all { it.isNotBlank() } && !busy) {
+                    host.family(JSONObject().put("do", "ImportIdentity").put("words", z.importWords.joinToString(" ")).put("label", ui.newLabel.trim()), "settings") { r -> if (r.optBoolean("ok")) closeWords(ui) }
+                }
+                ui.newStep == 1 -> Next(w("IdDoCopied"), z.wordsSeen) { ui.newStep = 2 }
+                else -> {
+                    val picks = ui.vault?.obj("fresh")?.arr("picks")?.let { a -> (0 until a.length()).map { a.optInt(it) } }.orEmpty()
+                    Next(w("IdDoConfirm"), picks.isNotEmpty() && ui.newAnswers.take(picks.size).all { it.isNotBlank() } && !busy) {
+                        val answers = JSONArray()
+                        picks.forEachIndexed { k, at -> answers.put(JSONArray().put(at).put(ui.newAnswers[k])) }
+                        host.family(JSONObject().put("do", "ConfirmIdentity").put("answers", answers).put("label", ui.newLabel.trim()), "settings") { r -> if (r.optBoolean("ok")) closeWords(ui) }
+                    }
+                }
+            }
+        }
     }
 }

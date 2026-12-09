@@ -127,7 +127,6 @@ fun WalletPage(host: Host, act: MainActivity) {
                 b.text("unpriced")?.let { Text(it, fontSize = 14.sp, lineHeight = 20.sp, color = LocalTones.current.warn) }
             }
             s.obj("purses")?.let { Section(it) {} }
-            val sendable = s.optBoolean("sendable")
             val facts = b.arr("facts")
             for (c in s.arr("chains").objects()) {
                 val fact = (0 until facts.length()).mapNotNull { facts.optJSONArray(it) }.firstOrNull { it.optString(0) == c.optString("name") }
@@ -136,7 +135,7 @@ fun WalletPage(host: Host, act: MainActivity) {
                 val coins = c.arr("coins").objects()
                 for (k in coins) {
                     val worth = k.obj("worth") ?: JSONObject()
-                    CoinRow(k.optString("name"), worth.optString("text"), worth.optBoolean("unpriced"), k.optString("have"), !k.optBoolean("builtin", true), if (sendable) ({ openSend(host, c.optLong("chainId"), k.optString("token")) }) else null)
+                    CoinRow(k.optString("name"), worth.optString("text"), worth.optBoolean("unpriced"), k.optString("have"), !k.optBoolean("builtin", true), if (c.optBoolean("sendable")) ({ openSend(host, c.optLong("chainId"), k.optString("token")) }) else null)
                 }
                 c.obj("native")?.let { n ->
                     if (coins.isNotEmpty()) Gap(8)
@@ -150,7 +149,7 @@ fun WalletPage(host: Host, act: MainActivity) {
                 Head(w("WlFormerHead"))
                 for (f in formers) {
                     Item(f.optString("head"), sub = f.optString("held"), lead = Sym.key, wrap = true, trailing = {
-                        SmallKey(w("WlFormerMove"), s.optBoolean("formerBusy"), enabled = sendable) { host.step("wl-former-move", "a" to f.optString("address"), "chain" to "${f.optLong("chainId")}", face = "wallet") }
+                        SmallKey(w("WlFormerMove"), s.optBoolean("formerBusy"), enabled = f.optBoolean("sendable")) { host.step("wl-former-move", "a" to f.optString("address"), "chain" to "${f.optLong("chainId")}", face = "wallet") }
                     })
                 }
             }
@@ -190,7 +189,7 @@ private fun CoinRow(name: String, worth: String, unpriced: Boolean, have: String
             }
             if (worth.isNotEmpty()) Text(worth, fontSize = 14.sp, lineHeight = 20.sp, color = if (unpriced) LocalTones.current.warn else c.onSurfaceVariant)
         }
-        Text(have, fontSize = 16.sp, lineHeight = 24.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(start = 12.dp))
+        Selectable(Modifier.padding(start = 12.dp)) { Text(have, fontSize = 16.sp, lineHeight = 24.sp, fontFamily = FontFamily.Monospace) }
     }
 }
 
@@ -216,6 +215,8 @@ private fun TxSheet(host: Host, act: MainActivity, t: JSONObject) {
             } else SheetKv(p.optString(0), p.optString(1))
         }
         t.text("chain")?.let { SheetKv(w("SetChain"), it) }
+        val mono = t.arr("mono")
+        for (i in 0 until mono.length()) mono.optJSONArray(i)?.let { SheetKv(it.optString(0), it.optString(1), mono = true) }
         DetailFold(t.arr("detail"))
         Box(Modifier.padding(top = 20.dp)) {
             FilledTonalButton(onClick = { act.copy(t.optString("hash")) }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(w("WlCopyHash"), fontSize = 16.sp) }
@@ -227,7 +228,7 @@ private fun TxSheet(host: Host, act: MainActivity, t: JSONObject) {
 private fun ReceiveSheet(host: Host, act: MainActivity, r: JSONObject, chains: Int) {
     BottomSheet({ host.ui.receive = false }, w("WlReceive")) {
         Qr(r.optString("code"), 208)
-        Text(r.optString("address"), fontSize = 14.sp, lineHeight = 22.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
+        Selectable(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) { Text(r.optString("address"), fontSize = 14.sp, lineHeight = 22.sp, fontFamily = FontFamily.Monospace, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         if (chains > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
             Icon(Sym.info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
@@ -367,7 +368,7 @@ private fun QueueDirect(host: Host, act: MainActivity, d: JSONObject) {
         d.obj("said")?.let { x -> Banner(x.optString("text"), if (x.optString("tone") == "bad") Sym.error else if (x.optString("tone") == "wait") Sym.hourglassTop else Sym.checkCircle, when (x.optString("tone")) { "bad" -> "bad"; "wait" -> "note"; else -> "ok" }) }
         Trouble(ui.troubleOn("queue:direct"))
         Gap(16)
-        Item(w("OrdersVoidKey"), lead = Sym.block, leadTint = MaterialTheme.colorScheme.error, enabled = d.optBoolean("checkable") && !checking, onClick = { host.step("queue-direct-give-up", "tx" to d.optString("tx"), face = "queue:direct") })
+        Item(w("OrdersVoidKey"), lead = Sym.block, enabled = d.optBoolean("checkable") && !checking, onClick = { host.step("queue-direct-give-up", "tx" to d.optString("tx"), face = "queue:direct") })
         Gap(32)
     }
 }
