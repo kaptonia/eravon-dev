@@ -91,7 +91,7 @@ fn the_pack_holds_each_original_byte_for_byte_and_the_pdf_is_a_pdf() {
     let pdf = made.pdf.expect("pdf tried").expect("pdf written");
     let zip = made.zip.expect("zip tried").expect("zip written");
     assert!(made.csv.is_none());
-    assert_eq!(pdf, root.join("dossier-494dac978063fdd6-1790000000.pdf").to_string_lossy());
+    assert_eq!(std::path::Path::new(&pdf), root.join("dossier-494dac978063fdd6-1790000000.pdf"));
     assert!(std::fs::read(&pdf).expect("pdf").starts_with(b"%PDF-"));
     let got = pack::entries(&std::fs::read(&zip).expect("zip")).expect("reads");
     let mut want: Vec<(String, Vec<u8>)> = std::fs::read_dir(&dir).expect("dir").flatten().map(|e| (format!("dossier-494dac978063fdd6-1790000000/{}", e.file_name().to_string_lossy()), std::fs::read(e.path()).expect("file"))).collect();
@@ -205,8 +205,8 @@ fn figures_and_ratios_hold_their_digits() {
     assert_eq!(ratio("99980000", "100000000", 8).as_deref(), Some("0.9998"));
     assert_eq!(ratio("1", "0", 8), None);
     assert_eq!(times("1200000000", Some(6), "99980000", "100000000").as_deref(), Some("1,199.76"));
-    assert_eq!(named("/o/dossier-ab-1", Ext::Zip), "/o/dossier-ab-1.zip");
-    assert_eq!(named("/o/statement-ab-1.json", Ext::Csv), "/o/statement-ab-1.csv");
+    assert_eq!(std::path::Path::new(&named("/o/dossier-ab-1", Ext::Zip)), std::path::Path::new("/o/dossier-ab-1.zip"));
+    assert_eq!(std::path::Path::new(&named("/o/statement-ab-1.json", Ext::Csv)), std::path::Path::new("/o/statement-ab-1.csv"));
 }
 
 #[test]
