@@ -158,7 +158,7 @@ fn the_network_step_puts_the_home_on_the_row_and_keeps_the_nodes_on_disk() {
         app::house::act::apply(&mut s, Act::with(Step::Network, &[("chain", &chain.to_string())])).expect("the network step again");
         assert_eq!(std::fs::read(&file).expect("the settings file"), before, "{}: nothing written", n.name);
     }
-    for (test, want) in [(false, vec![1, 10]), (true, vec![11_155_111])] {
+    for (test, want) in [(false, vec![1, 10, 8453]), (true, vec![11_155_111, 11_155_420])] {
         let args: &[(&str, &str)] = if test { &[("test", "on")] } else { &[] };
         app::house::act::apply(&mut s, Act::with(Step::Network, args)).expect("the network step with no chain");
         for t in 0..4 {
@@ -229,7 +229,7 @@ fn the_network_step_chosen_again_before_the_wizard_ends_is_what_stands_on_disk()
         (h.chains.iter().map(|c| c.chain_id).collect::<Vec<_>>(), h.testing)
     };
     app::house::act::apply(&mut s, Act::with(Step::Network, &[("test", "on")])).expect("test mode chosen");
-    assert_eq!(stands(&data), (vec![eravon_literals::constants::NETWORK_SEPOLIA.chain_id], true));
+    assert_eq!(stands(&data), (vec![eravon_literals::constants::NETWORK_SEPOLIA.chain_id, eravon_literals::constants::NETWORK_OP_SEPOLIA.chain_id], true));
     app::house::act::apply(&mut s, Act::with(Step::Network, &[("chain", "1")])).expect("the mainnet chosen instead");
     assert_eq!(stands(&data), (vec![1], false), "victim: one who turned test mode on by a slip and chose again before the wizard ended");
 }
@@ -314,6 +314,14 @@ fn the_deposit_vault_switch_pressed_on_the_seller_wallet_page_is_saved() {
     assert!(String::from_utf8_lossy(&eravon_literals::json::write(&s.desk.tr.rows())).contains("wl-fund-own"), "the step went through the house");
 }
 
+fn sheet_opened(mut s: app::shell::Shell) -> app::shell::Shell {
+    if s.desk.sh.wallet.is_none() {
+        let me = app::house::shell::current_key(&s.desk.data, Seat::Seller).expect("the seller's key");
+        s.desk.sh.wallet = Some(app::house::wallet::Wallet { me: me.to_ascii_lowercase(), ..Default::default() });
+    }
+    s
+}
+
 #[test]
 fn each_key_typed_into_a_sheets_amount_goes_in_while_the_sheet_reads_and_none_while_it_sends() {
     if super::alone_in(module_path!(), "each_key_typed_into_a_sheets_amount_goes_in_while_the_sheet_reads_and_none_while_it_sends") {
@@ -323,11 +331,11 @@ fn each_key_typed_into_a_sheets_amount_goes_in_while_the_sheet_reads_and_none_wh
     let _ = eravon_ui::skin::dress(&ctx);
     let mut s = seller_shell("keys");
     for (cross, sheet) in [(true, "cross-chain"), (false, "swap")] {
-        let (back, typed) = app::window::probe_sheet_keys(&ctx, s, cross, false, &["1", "2", "0"], 1180.0, 820.0);
+        let (back, typed) = app::window::probe_sheet_keys(&ctx, sheet_opened(s), cross, false, &["1", "2", "0"], 1180.0, 820.0);
         assert_eq!(typed, "120", "the {sheet} sheet: every key typed while the sheet reads its fee goes in");
         s = back;
     }
-    let (_, typed) = app::window::probe_sheet_keys(&ctx, s, true, true, &["7"], 1180.0, 820.0);
+    let (_, typed) = app::window::probe_sheet_keys(&ctx, sheet_opened(s), true, true, &["7"], 1180.0, 820.0);
     assert_eq!(typed, "", "the cross-chain sheet: no key goes in while the transfer is being sent");
 }
 
@@ -340,7 +348,7 @@ fn an_amount_with_a_trailing_space_is_sent_once_and_idle_frames_send_nothing() {
     let _ = eravon_ui::skin::dress(&ctx);
     let mut s = seller_shell("quiet");
     for (cross, sheet) in [(true, "cross-chain"), (false, "swap")] {
-        let (back, typed, idle) = app::window::probe_sheet_quiet(&ctx, s, cross, false, &["1", "2", " "], 1180.0, 820.0);
+        let (back, typed, idle) = app::window::probe_sheet_quiet(&ctx, sheet_opened(s), cross, false, &["1", "2", " "], 1180.0, 820.0);
         assert_eq!(typed, "12", "the {sheet} sheet: the model holds the trimmed amount");
         assert_eq!(idle, 0, "victim: one whose {sheet} sheet resends the amount every frame and loses its red line");
         s = back;

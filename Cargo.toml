@@ -46,6 +46,8 @@ members = [
     "crates/eravon-export",
     "crates/eravon-statement",
     "crates/eravon-wallet",
+    "crates/eravon-casepost",
+    "crates/eravon-casepost-stand",
     "crates/app",
 ]
 exclude = ["vendor"]

@@ -2,6 +2,28 @@
 
 [中文](CHANGELOG.md) | English
 
+## Next
+
+### Orders and delivery
+
+- **Past a deadline, the state says so**: orders judged by the chain's time take four more states: acceptance overdue, delivery overdue, confirmation closed and ruling overdue. The card's head says what the chain still takes, and the main key becomes **Issue a refund** or **Settle at deadline**; notifications become to-dos that name the next step. When the chain's time cannot be read the state says so instead of guessing by this machine's clock. Past confirmation, **Request refund** is no longer offered, and the command line and MCP `acts` agree; a seller's `acts` past a deadline list `refund`, `advance` and `settle`.
+- **Delivery gate**: past the delivery deadline (`E_DELIVER_LATE`), or before the judge has accepted (`E_DELIVER_PHASE`), the window and the command line send nothing and refuse by name.
+- **Delivery files and note are optional**: either or both may be left empty; the old refusal for nothing to deliver (`E_DELIVER_EMPTY`) is gone.
+- **Contract refusals in words**: a step the contract refuses is headed by what happened (for example "The deadline has passed; the contract refused"); when the node gives no reason, the message says so. Command line and MCP refusals carry a `contractError` member with the contract's error name; a transaction that failed on chain by its receipt has none.
+- **Export terms file**: the **Actions** group of an order adds **Export terms file**; the command line adds `terms-export`, with no seat (by `--instance`, or `--terms-hash` with `--seller`, to `--out`), which works from a data folder that never saw the order and writes only when the terms' sha256 equals the terms hash on chain. MCP has it too.
+
+### Interface
+
+- **Sidebar**: **Pending** moves between **Export** and **Notifications**; the seller's **Payment methods** page is gone and its payout address row moves to the **Deposit and payout** section of the **Wallet** page, hidden while **Use the seller key as the payout address** is on. The old page name `payways` still works in the drive gate and the command line and lands on the wallet page.
+- **Void**: the English "Give it up" now reads "Void".
+
+### Command line
+
+- `wallet-balance` no longer takes `--usd` (the flag never did anything); remove it from scripts.
+- `settings-cli-path` answers `state` as a lowercase name (`on`, `off`, `taken`, `provided`, `unsupported`), the explanation in `stateSays`.
+- The refusal names `contract` lists are complete (the lower layers' closed sets and the names the program gives itself).
+- With a credential, `seller-receipt-paste` opens cases by the switch and `buyer-confirm` and `buyer-dispute` sign as with the passcode; a wrong passcode or an expired credential is refused by name instead of only recording.
+
 ## 0.1.4
 
 In this release the wallet swaps and bridges: new identities get Base as a wallet chain, and Arbitrum or a chain of your own can be added as one; USDC moves between mainnet, OP, Base and Arbitrum by Circle CCTP, and the network page deposits mainnet ETH to an L2. There is also an address book, a new order number, an update check on the desktop and on Android, and a Windows installer.

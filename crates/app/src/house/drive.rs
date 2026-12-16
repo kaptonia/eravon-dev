@@ -194,7 +194,7 @@ fn boot_bare() -> Shell {
     #[cfg(feature = "desktop")]
     return crate::window::house::shell_headless();
     #[cfg(not(feature = "desktop"))]
-    return Shell::boot(eravon_ui::skin::Dressed { found: eravon_ui::fonts::Found::none(), missing: Vec::new() });
+    return Shell::boot(eravon_ui::skin::Dressed { found: eravon_ui::fonts::find(), missing: Vec::new() });
 }
 
 impl Drive {
@@ -311,7 +311,7 @@ pub(crate) fn house_said(sh: &mut Shell, a: Act) -> Result<String, String> {
             crate::house::notice::log::refused(sh, &before, f.said());
             Err(format!("{} · {}", f.said(), f.tail()))
         }
-        other => Ok(format!("{other:?}")),
+        other => Ok(crate::house::handset::applied_name(&other)),
     }
 }
 
@@ -437,7 +437,7 @@ pub fn settings_rows(sh: &Shell) -> Vec<(&'static str, Out)> {
     m.push(("homeChains", Out::A(sh.settings.chains.iter().map(|c| {
         let mut row = vec![("chainId", Out::N(c.chain_id)), ("fromBlock", Out::N(c.from_block))];
         row.extend(crate::house::shown::settings::chain_says(sh, lang, c.chain_id));
-        row.extend([("name", Out::S(sh.house_chain_named(c.chain_id))), ("nodes", Out::A(c.nodes.iter().map(|x| Out::S(x.clone())).collect())), ("rest", Out::A(c.rest.iter().map(|b| Out::O(vec![("base", Out::S(b.clone())), ("keyHere", Out::B(keyed(b)))])).collect())), ("removable", match crate::action::chain::removable(sh, c.chain_id) {
+        row.extend([("name", Out::S(sh.house_chain_named(c.chain_id))), ("logIndexes", Out::A(c.log_indexes.iter().map(|x| Out::S(x.clone())).collect())), ("logIndexesIdle", Out::A(c.log_indexes.iter().filter(|u| !crate::chainx::log_index_in_use(c, u)).map(|x| Out::S(x.clone())).collect())), ("nodes", Out::A(c.nodes.iter().map(|x| Out::S(x.clone())).collect())), ("rest", Out::A(c.rest.iter().map(|b| Out::O(vec![("base", Out::S(b.clone())), ("keyHere", Out::B(keyed(b)))])).collect())), ("removable", match crate::action::chain::removable(sh, c.chain_id) {
             Ok(()) => Out::B(true),
             Err(k) => Out::S(k.word().to_string()),
         }), ("standing", Out::S(c.standing.word().to_string()))]);
@@ -480,10 +480,15 @@ pub fn rows(d: &Driven) -> Vec<(&'static str, Out)> {
     m.extend(settings_rows(sh));
     m.push(("update", Out::O(crate::cli_local::update_rows(sh))));
     m.push(("cliPasses", cli::rows(sh, &d.shown)));
+    m.push(("ethWays", Out::A(crate::house::flows::home_of(sh).into_iter().filter_map(|c| crate::house::flows::eth_way_view(sh, crate::lang::lang(), c).map(|v| crate::house::flows::eth_way_out(c, &v))).collect())));
     m.push((
         "door",
         Out::O(match crate::house::approve::awaiting(sh) {
-            Some(q) => vec![("flags", Out::A(crate::house::approve::awaiting_flags(sh).into_iter().map(Out::S).collect())), ("held", Out::S(q.verb.clone()))],
+            Some(q) => vec![
+                ("flags", Out::A(crate::house::approve::awaiting_flags(sh).into_iter().map(Out::S).collect())),
+                ("held", Out::S(q.verb.clone())),
+                ("rows", Out::A(crate::house::shown::swap::card_rows(sh, crate::lang::lang(), &q.verb, &q.args).into_iter().map(|(k, v)| Out::O(vec![("label", Out::S(k)), ("value", Out::S(v))])).collect())),
+            ],
             None => Vec::new(),
         }),
     ));
@@ -513,8 +518,12 @@ fn feature_of(sh: &Shell, act: Action) -> eravon_literals::trace::Feature {
         eravon_statement::mark::FEATURE
     } else if what.starts_with(seam::EX_STEP_PREFIX) {
         eravon_export::mark::FEATURE
+    } else if what.starts_with(seam::MSG_STEP_PREFIX) || what == seam::STEP_HOME_INBOX || what.starts_with("set-messages") || what.starts_with("set-inbox-") || what.starts_with("set-files-") {
+        eravon_literals::trace::Feature::M1
     } else if what.starts_with(seam::BOOK_STEP_PREFIX) {
         eravon_literals::trace::Feature::H6
+    } else if what == seam::STEP_TERMS_EXPORT {
+        eravon_literals::trace::Feature::A3
     } else if what.starts_with(seam::PL_STEP_PREFIX) {
         crate::house::mark::FEATURE_P1
     } else if what.starts_with(seam::BO_STEP_PREFIX) {

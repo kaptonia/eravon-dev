@@ -132,6 +132,7 @@ dependencies = [
  "eravon-addrbook",
  "eravon-after",
  "eravon-cands",
+ "eravon-casepost",
  "eravon-chain",
  "eravon-cli",
  "eravon-deliver",
@@ -779,6 +780,7 @@ dependencies = [
  "ff 0.13.1",
  "generic-array",
  "group 0.13.0",
+ "hkdf 0.12.4",
  "pkcs8 0.10.2",
  "rand_core 0.6.4",
  "sec1 0.7.3",
@@ -887,6 +889,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "eravon-casepost"
+version = "0.1.4"
+dependencies = [
+ "chacha20 0.9.1",
+ "chacha20poly1305 0.10.1",
+ "eravon",
+ "eravon-net",
+ "eravon-os",
+ "hkdf 0.12.4",
+ "hmac 0.12.1",
+ "k256",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "eravon-chain"
 version = "0.1.4"
 dependencies = [
@@ -959,6 +976,7 @@ name = "eravon-dispute"
 version = "0.1.4"
 dependencies = [
  "eravon-cands",
+ "eravon-casepost",
  "eravon-chain",
  "eravon-evidence",
  "eravon-galeed",
@@ -968,6 +986,7 @@ dependencies = [
  "eravon-standard",
  "eravon-store",
  "eravon-terms",
+ "eravon-vault",
  "eravon-watch",
  "eravon-zikaron",
 ]
@@ -1161,6 +1180,7 @@ dependencies = [
  "eravon-literals",
  "eravon-os",
  "eravon-scan",
+ "eravon-standard",
  "eravon-store",
  "eravon-terms",
  "eravon-vault",
@@ -2041,6 +2061,7 @@ dependencies = [
  "elliptic-curve 0.13.8",
  "once_cell",
  "sha2 0.10.9",
+ "signature",
 ]
 
 [[package]]
