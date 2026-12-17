@@ -281,8 +281,26 @@ pub fn step(e: &Entry, now: &Now, sent: &[String], at: u64) -> (Vec<(Ev, String)
 pub fn told(e: &Entry, evs: &[(Ev, String)], lang: Lang, all: bool) -> Vec<Notice> {
     evs.iter()
         .filter(|(ev, _)| all || e.acts.contains(ev))
-        .map(|(ev, id)| Notice { id: format!("{}:{}:{id}", e.instance.to_ascii_lowercase(), ev.word()), ev: Some(*ev), title: e.name.clone(), body: crate::house::i18n::get(lang, ev.key()).0 })
+        .map(|(ev, id)| Notice { id: notice_id(&e.instance, *ev, id), ev: Some(*ev), title: e.name.clone(), body: crate::house::i18n::get(lang, ev.key()).0 })
         .collect()
+}
+
+fn notice_id(instance: &str, ev: Ev, at: &str) -> String {
+    format!("{}:{}:{at}", instance.to_ascii_lowercase(), ev.word())
+}
+
+pub fn about(id: &str) -> Option<(Ev, String)> {
+    let mut parts = id.splitn(3, ':');
+    let (instance, ev, at) = (parts.next()?, Ev::of(parts.next()?)?, parts.next()?);
+    (notice_id(instance, ev, at) == id && instance.len() == 42 && instance.starts_with("0x")).then(|| (ev, instance.to_string()))
+}
+
+pub fn set(sh: &mut crate::shell::Shell, path: &str, key: Option<&[u8]>) -> Result<(), String> {
+    let key = match key {
+        Some(k) => Some(<[u8; 32]>::try_from(k).map_err(|_| format!("the watch key is 32 bytes, not {}", k.len()))?),
+        None => None,
+    };
+    sh.watch_set(std::path::Path::new(path), key)
 }
 
 pub fn advance(base: Option<&[Entry]>, seen: &[Seen], sent: &[String], at: u64, lang: Lang, all: bool) -> (Vec<Entry>, Vec<Notice>) {
@@ -639,6 +657,14 @@ impl crate::shell::Shell {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_notice_id_reads_back_as_its_happening_and_order() {
+        let e = entry();
+        let n = told(&e, &[(Ev::Delivered, "0xd:0".to_string())], Lang::Zh, true);
+        assert_eq!(about(&n[0].id), Some((Ev::Delivered, e.instance.to_ascii_lowercase())), "victim: a journey that reads which order a phone round told of and reads another");
+        assert_eq!(about("flow-7"), None, "a flow's notice names no order");
+    }
 
     fn log(name: &str, block: u64, tx: &str, args: &[&str]) -> Log {
         Log { name: name.to_string(), block, log_index: 0, tx: tx.to_string(), args: args.iter().map(|a| a.to_string()).collect() }

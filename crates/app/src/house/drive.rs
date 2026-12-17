@@ -79,13 +79,19 @@ pub fn overdue_then(budget_ms: u64, then: impl FnOnce(String)) {
     }
 }
 
+pub type Own<'a> = &'a mut dyn FnMut(&mut Shell, &str, &In) -> Option<Result<String, String>>;
+
 pub fn run(script: &[u8], r: &Run<'_>) -> Result<Driven, String> {
-    let out = run_steps(script, r);
+    run_with(script, r, &mut |_, _, _| None)
+}
+
+pub fn run_with(script: &[u8], r: &Run<'_>, own: Own<'_>) -> Result<Driven, String> {
+    let out = run_steps(script, r, own);
     clock_off();
     out
 }
 
-fn run_steps(script: &[u8], r: &Run<'_>) -> Result<Driven, String> {
+fn run_steps(script: &[u8], r: &Run<'_>, own: Own<'_>) -> Result<Driven, String> {
     crate::notifier::stand_in_notifier();
     let doc = read(script).map_err(|e| format!("脚本不是一份读得动的 JSON:{e}"))?;
     let steps = match doc.get("steps") {
@@ -101,8 +107,15 @@ fn run_steps(script: &[u8], r: &Run<'_>) -> Result<Driven, String> {
     let mut d = Drive { gate: gate::Gate::default(), menu: None, wiz: wizard::Wiz::default(), #[cfg(feature = "desktop")] win: None, shown: Vec::new() };
     for (i, st) in steps.iter().enumerate() {
         let what = st.get("do").and_then(|x| x.as_str()).ok_or_else(|| format!("第 {} 步上没有 do", i + 1))?;
-        let act = Action::of(what).ok_or_else(|| if d.windowed() { format!("窗步认不出:{what}") } else { format!("脚本上认不出这一步:{what}") })?;
         clock_on(i + 1, what);
+        if let Some(said) = own(&mut sh, what, st) {
+            said?;
+            if st.get("hold").and_then(|x| x.as_str()) != Some("true") {
+                settle(&mut sh, r.budget_ms);
+            }
+            continue;
+        }
+        let act = Action::of(what).ok_or_else(|| if d.windowed() { format!("窗步认不出:{what}") } else { format!("脚本上认不出这一步:{what}") })?;
         #[cfg(feature = "desktop")]
         if let Some(w) = d.win.as_mut() {
             let say = w.step(act, st)?;

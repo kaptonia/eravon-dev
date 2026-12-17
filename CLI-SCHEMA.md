@@ -209,8 +209,800 @@ Each line: reason, exit, when. Run directly, a lower layer's name (the lines fro
 - `E_ZK_POINTER_STALE` 1: the ZIKARON folder has moved.
 - `E_ZK_NO_KITS` 1: ZIKARON holds no kits yet.
 - `E_<code>` 1 or 4: through the desktop, a cause of the desktop's own is `E_` plus its code (e.g. `E_LOCKED`, `E_NO_HOME`, `E_DOOR_SHUT`, `E_INSUFFICIENT_FUNDS`), 4 for a network refusal, else 1; `contract` lists them all.
-- `E_LEDGER`, `E_KIT`, `E_ALREADY_ROOTED`, `E_GRANT_FILE` 1: through the desktop only, the desktop's code of the same spelling (`detail` its evidence).
-- `E_RANDOM`, `E_ENTRY`, `E_TIP_ABSENT`, `E_ENTRY_ABSENT`, `E_TIP_FORKED`, `E_SCAN`, `E_ENDPOINTS_DISAGREE`, `E_BADGE`, `E_FRAGMENT`, `E_NOT_EMPTY`, `E_RETRACTION`, `E_WOULD_BREAK`, `E_V_FORM`: listed by `contract`; no verb of this product answers them.
+- `E_LEDGER` 1: through the desktop only, the desktop's code of the same spelling (`detail` its evidence).
+- `E_KIT` 1: through the desktop only, the desktop's code of the same spelling (`detail` its evidence).
+- `E_ALREADY_ROOTED` 1: through the desktop only, the desktop's code of the same spelling (`detail` its evidence).
+- `E_GRANT_FILE` 1: through the desktop only, the desktop's code of the same spelling (`detail` its evidence).
+- `E_RANDOM` 1: listed by `contract`; no verb of this product answers it.
+- `E_ENTRY` 1: listed by `contract`; no verb of this product answers it.
+- `E_TIP_ABSENT` 1: listed by `contract`; no verb of this product answers it.
+- `E_ENTRY_ABSENT` 1: listed by `contract`; no verb of this product answers it.
+- `E_TIP_FORKED` 1: listed by `contract`; no verb of this product answers it.
+- `E_SCAN` 1: listed by `contract`; no verb of this product answers it.
+- `E_ENDPOINTS_DISAGREE` 1: listed by `contract`; no verb of this product answers it.
+- `E_BADGE` 1: listed by `contract`; no verb of this product answers it.
+- `E_FRAGMENT` 1: listed by `contract`; no verb of this product answers it.
+- `E_NOT_EMPTY` 1: listed by `contract`; no verb of this product answers it.
+- `E_RETRACTION` 1: listed by `contract`; no verb of this product answers it.
+- `E_WOULD_BREAK` 1: listed by `contract`; no verb of this product answers it.
+- `E_V_FORM` 1: listed by `contract`; no verb of this product answers it.
+
+The other names a lower layer gives, each with its exit and, where it has one, the words `detail` carries:
+
+- `E_A1_PAST_CONTRACT` 1: This case is on a past contract; please turn on Show past contracts in Settings before acting on it
+- `E_A1_PAST_LISTING` 1: A past contract's listing opens no new case
+- `E_A1_REVOKED` 1: The seller has unlisted this item
+- `E_ABSENT` 1
+- `E_ACK_FPM` 1
+- `E_ACK_NOTE` 1
+- `E_ACK_RECIPIENT` 1
+- `E_ACK_VARIANT` 1
+- `E_ACTION_BPS` 1
+- `E_ACTION_MANIFEST` 1
+- `E_ACTION_PARTY` 1
+- `E_ACT_AMANAH_DISCARDED` 1: The ruling entry was signed by a retired key and was excluded by the ledger audit
+- `E_ACT_BAD_QUOTE` 1: Cannot read the quote at case opening
+- `E_ACT_FORM` 1
+- `E_ACT_GAS` 1: This candidate's roster is too long; opening the case or the draw cannot complete in one transaction
+- `E_ACT_GUILD_AMANAH` 1: The guild's covenant changed
+- `E_ACT_JUDGE_AMANAH` 1: The judge's covenant does not match
+- `E_ACT_JUDGE_LINEAGE` 1: The judge details do not belong to the owner of their ledger
+- `E_ACT_JUDGE_MISMATCH` 1: The address in the judge details does not match this judge
+- `E_ACT_JUDGE_NONE` 1: This judge has no judge details
+- `E_ACT_JUDGE_PARTY` 1
+- `E_ACT_JUDGE_PAUSED` 1: The judge has paused taking cases
+- `E_ACT_LEDGER_BROKEN` 1: The judge ledger has a serious error
+- `E_ACT_LEDGER_UNDECIDED` 4: The state of the judge ledger cannot be determined
+- `E_ACT_NO_QUOTE` 1: The candidate has no quote in this token
+- `E_ACT_QUOTE` 1: The candidate's quote changed
+- `E_ACT_STANDARD_LOGIC` 1
+- `E_ACT_STANDARD_NO_CODE` 1
+- `E_ADDRESS_MISMATCH` 1
+- `E_ADDRESS_SHAPE` 1
+- `E_ALREADY_ANCHORED` 1
+- `E_ALREADY_HELD` 1
+- `E_ALREADY_PENDING` 1
+- `E_ANSWER_NOT_JSON` 4
+- `E_ANSWER_TOO_LONG` 4
+- `E_APP_AMOUNT` 1
+- `E_APP_BROWSER` 1
+- `E_APP_BUYER_ONLY` 1
+- `E_APP_CLIPBOARD` 1: The image could not be copied to the clipboard
+- `E_APP_I18N` 1
+- `E_APP_IO` 4
+- `E_APP_KEY_CHANGED` 1
+- `E_APP_NO_DATA` 1
+- `E_APP_NO_DOWNLOADS` 1
+- `E_APP_NO_KEY` 1
+- `E_APP_PASS_UNLANDED` 1
+- `E_APP_SCRIPT` 1
+- `E_APP_SETTLE_LINK` 1
+- `E_APP_SETTLE_NONE` 1: There is no settlement offer for this case yet
+- `E_APP_SETTLE_ORDER` 1
+- `E_APP_STALE` 1
+- `E_APP_SWITCH` 1
+- `E_APP_URL_SCHEME` 1: Cannot open this web address
+- `E_APP_WRITE` 1
+- `E_ARG` 1
+- `E_AUDIT_ABORTED` 1: The audit stopped unexpectedly
+- `E_AUDIT_INPUT` 1
+- `E_AUTHOR` 1
+- `E_BACKUP_NOT_LANDED` 1
+- `E_BACKUP_NOT_OURS` 1
+- `E_BACKUP_NO_IDENTITY` 1
+- `E_BACKUP_PASSWORD` 1
+- `E_BACKUP_SHAPE` 1
+- `E_BACKUP_TOO_NEW` 1
+- `E_BACK_B64` 1
+- `E_BACK_CHARS` 1
+- `E_BACK_EMPTY` 1
+- `E_BACK_HOST` 1
+- `E_BACK_LONG` 1
+- `E_BACK_SCHEME` 1
+- `E_BACK_UTF8` 1
+- `E_BADGE_B64` 1
+- `E_BADGE_CAP` 1
+- `E_BADGE_ENTRY` 1
+- `E_BADGE_INCOMPLETE` 1
+- `E_BADGE_LINK` 1
+- `E_BADGE_PREFIX` 1
+- `E_BADGE_TYPE` 1
+- `E_BAD_NAME` 1
+- `E_BAD_PASSWORD` 1
+- `E_BAD_PATH` 1
+- `E_BATCH_VOIDED` 1
+- `E_BODY` 1
+- `E_BODY_FIELD` 1
+- `E_BOOK_NOT_WHOLE` 1
+- `E_BROKEN` 1
+- `E_BUSY_FOR_REKEY` 1
+- `E_CALL_TO` 1
+- `E_CANDS_SUCCEEDED` 1: This judge has handed the record over to a successor
+- `E_CANNOT_LAY` 1
+- `E_CASE_COVENANT_ABSENT` 1: Cannot read the full text of the covenant frozen for this case
+- `E_CASE_NOT_HELD` 1: This content is not on this device
+- `E_CASE_NOT_OPEN` 1: No case is open for this order yet
+- `E_CHAIN_ID` 1
+- `E_CHAIN_OVER_ASKS` 4
+- `E_CHAIN_SHAPE` 4
+- `E_CHAIN_UNREACHED` 1
+- `E_CHELEK_ABI` 1
+- `E_CLI_ALONE_DROPPED` 1
+- `E_CLI_ALONE_ON` 1
+- `E_COMPLAINT_DIR` 1
+- `E_COMPLAINT_EXISTS` 1: A complaint file with the same name is already in this folder; it was not overwritten
+- `E_COMPLAINT_FILE` 1: One of the attachments cannot be read
+- `E_COMPLAINT_FORM` 1: The complaint file does not match after writing
+- `E_COMPLAINT_LISTING` 1
+- `E_COMPLAINT_NO_GUILD` 1: None of the known guilds lists this judge
+- `E_COMPLAINT_PICK` 1
+- `E_COMPLAINT_SEAT` 1
+- `E_COMPLAINT_SIGNER` 1: This seat's key cannot sign this complaint file
+- `E_COMPLAINT_TEXT` 1: The complaint is empty
+- `E_COMPLAINT_WRITE` 1: Failed to write the complaint file
+- `E_CONFLICT` 1
+- `E_CONSTANTS_BEARER` 1
+- `E_CONSTANTS_INCOMPLETE` 1
+- `E_CONSTANTS_LADDER` 1
+- `E_CONTENT_SHAPE` 1
+- `E_CONTRACT_REFUSED` 1
+- `E_COPY_MISMATCH` 1
+- `E_CREDENTIAL_EXPIRED` 1
+- `E_CREDENTIAL_FULL` 1
+- `E_CREDENTIAL_MISSING` 1
+- `E_CREDENTIAL_NOTE` 1
+- `E_CREDENTIAL_PASS_MISSING` 1
+- `E_CREDENTIAL_PASS_UNKNOWN` 1
+- `E_CREDENTIAL_RECLAIMED` 1
+- `E_CREDENTIAL_ROW_GONE` 1
+- `E_CREDENTIAL_SHAPE` 1
+- `E_DELETE_UNBACKED` 1
+- `E_DELIVER_COMPANY` 1
+- `E_DELIVER_LIST` 1
+- `E_DELIVER_READ` 1
+- `E_DELIVER_READING` 1
+- `E_DEPTH` 1
+- `E_DIALOG_UNAVAILABLE` 1
+- `E_DIR_EMPTY` 1
+- `E_DISAGREE` 4
+- `E_DISPUTE_ADVANCE_NOT_DUE` 1
+- `E_DISPUTE_BPS` 1
+- `E_DISPUTE_CLOSED` 1
+- `E_DISPUTE_DRAW_GIVEN` 1
+- `E_DISPUTE_DRAW_NOT_DUE` 1
+- `E_DISPUTE_EMPTY` 1
+- `E_DISPUTE_EXPIRY` 1
+- `E_DISPUTE_FULL_REFUND` 1
+- `E_DISPUTE_LIST` 1: Cannot read the evidence list
+- `E_DISPUTE_LOCKED` 1
+- `E_DISPUTE_NOT_OPEN` 1
+- `E_DISPUTE_NO_OFFER` 1
+- `E_DISPUTE_POST_UNSEEN` 1
+- `E_DISPUTE_READ` 1
+- `E_DISPUTE_T3` 1
+- `E_DISPUTE_UNPOSTED` 1
+- `E_DISPUTE_WINDOW` 1: A refund can only be requested in the confirmation period after delivery
+- `E_DISTINCT_BLIND` 1
+- `E_DISTINCT_FALSE_ALARM` 1
+- `E_DOC` 1
+- `E_DOCUMENT_KIND` 1
+- `E_DOCUMENT_NAME` 1
+- `E_DOCUMENT_SHA256` 1
+- `E_DOC_CLOSED` 1
+- `E_DOC_MISSING` 1
+- `E_DOOR_SHUT` 1
+- `E_DOSSIER` 1
+- `E_DOSSIER_ATTACHMENT` 1
+- `E_DOSSIER_CASE` 1
+- `E_DOSSIER_CASE_MISMATCH` 1
+- `E_DOSSIER_CHAIN` 1
+- `E_DOSSIER_CHAIN_MISMATCH` 1
+- `E_DOSSIER_CLOSED` 1
+- `E_DOSSIER_CODEHASH` 1
+- `E_DOSSIER_CODEHASH_MISMATCH` 1
+- `E_DOSSIER_COMPLIANCE` 1
+- `E_DOSSIER_DIGEST` 1
+- `E_DOSSIER_ENTRY` 1
+- `E_DOSSIER_ENTRY_DIGEST` 1
+- `E_DOSSIER_ENTRY_FORM` 1
+- `E_DOSSIER_ENTRY_TYPE` 1
+- `E_DOSSIER_FILE` 1
+- `E_DOSSIER_FILES` 1
+- `E_DOSSIER_HASH` 1
+- `E_DOSSIER_INSTANCE` 1
+- `E_DOSSIER_INSTANCE_MISMATCH` 1
+- `E_DOSSIER_LISTING` 1
+- `E_DOSSIER_LOGIC` 1
+- `E_DOSSIER_LOGIC_MISMATCH` 1
+- `E_DOSSIER_MISSING` 1
+- `E_DOSSIER_ORDER` 1
+- `E_DOSSIER_POSTED` 1
+- `E_DOSSIER_RECEIPT` 1
+- `E_DOSSIER_RULED` 1
+- `E_DOSSIER_SEAT` 1
+- `E_DOSSIER_SEAT_MISMATCH` 1
+- `E_DOSSIER_SUBJECT` 1
+- `E_DOSSIER_TERMINAL` 1
+- `E_DOSSIER_TRANSACTIONS` 1
+- `E_DOSSIER_V` 1
+- `E_DUPLICATE_PATH` 1
+- `E_DUP_KEY` 1
+- `E_ENTRIES_UNREADABLE` 1
+- `E_ENTROPY` 1
+- `E_ENTRYTYPE` 1
+- `E_ENTRY_REFUSED` 1
+- `E_ENVELOPE` 1
+- `E_ENVELOPE_CLOSED` 1
+- `E_ENVELOPE_MISSING` 1
+- `E_EVIDENCE_CHANGED` 1: A file is missing or has been changed and does not match the list
+- `E_EVIDENCE_EXISTS` 1: The selected folder already has a file with the same name; nothing was written
+- `E_EVIDENCE_NAME_TAKEN` 1: A file has the same name as the encrypted list
+- `E_EVIDENCE_NONE` 1: There is no evidence or delivery to encrypt yet
+- `E_EVIDENCE_NO_RECIPIENT` 1: The judge has no usable recipient key
+- `E_EVIDENCE_SEATS` 1: This case has more than one seated judge; an encrypted package can be encrypted to only one
+- `E_EVIDENCE_WRITE` 1: Cannot write the encrypted package to the selected folder
+- `E_FEE_OVERFLOW` 1
+- `E_FIELD_MISSING` 1
+- `E_FILE_MAGIC` 1
+- `E_FILE_ORDER` 1
+- `E_FILE_OVERSIZE` 1
+- `E_FILE_PATH` 1
+- `E_FILE_TRUNCATED` 1
+- `E_FONT_MISSING` 1
+- `E_FOREIGN_EMPTY` 1
+- `E_FOREIGN_ENTRY_FORM` 1
+- `E_FOREIGN_MANY_BLOCKS` 1
+- `E_FOREIGN_NO_BLOCK` 1
+- `E_FOREIGN_NO_ENTRIES` 1
+- `E_FOREIGN_NO_FAMILY` 1
+- `E_FOREIGN_NO_REGISTRY` 1
+- `E_FOREIGN_UNCLOSED` 1
+- `E_FORKED_ROOT` 1
+- `E_FPM_AUTHOR` 1
+- `E_FPM_DUP_RECIPIENT` 1
+- `E_FPM_DUP_VARIANT` 1
+- `E_FPM_GRANT` 1
+- `E_FPM_NOTE` 1
+- `E_FPM_ROW` 1
+- `E_FPM_ROWS` 1
+- `E_FPM_ROW_ORDER` 1
+- `E_FPM_WORK` 1
+- `E_GAS_NOT_ESTIMATED` 1
+- `E_GAS_TOO_LOW` 1
+- `E_GENESIS_PLACE` 1
+- `E_GIT_SHAPE` 1
+- `E_GOODS_AWAITING` 1
+- `E_GOODS_CAP` 1
+- `E_GOODS_CHAIN` 1: Failed to read on-chain data; the action was not performed
+- `E_GOODS_CHAIN_UNREAD` 1
+- `E_GOODS_COMPANY` 1: The company proposal did not complete
+- `E_GOODS_COMPANY_PROPOSES` 1
+- `E_GOODS_COMPANY_SHUT` 1
+- `E_GOODS_CR` 1
+- `E_GOODS_DECIMALS` 1
+- `E_GOODS_DRAFT` 1
+- `E_GOODS_DRAFT_FORM` 1: Cannot read this item's draft
+- `E_GOODS_EMPTY` 1
+- `E_GOODS_EXPORT` 1: Failed to write the proposal file
+- `E_GOODS_FEES_CHANGED` 1
+- `E_GOODS_FEES_UNSEEN` 1
+- `E_GOODS_FORM` 1
+- `E_GOODS_FUND` 1
+- `E_GOODS_FUND_FROM` 1
+- `E_GOODS_GUILD_STATE` 1
+- `E_GOODS_IMAGE_DIFFERS` 1: This image does not match any digest in the description
+- `E_GOODS_IO` 1
+- `E_GOODS_KEY` 1
+- `E_GOODS_KEY_HANDED_ON` 1: This key has handed over its record and can no longer sign offers or post to the board
+- `E_GOODS_LEDGER_UNREAD` 1: Cannot read the judge ledger
+- `E_GOODS_LINK` 1
+- `E_GOODS_LINK_UNPOSTED` 1
+- `E_GOODS_MISSING` 1: Cannot find this item
+- `E_GOODS_NOTHING` 1: There is no action available for this item now
+- `E_GOODS_NOT_ACCEPTING` 1
+- `E_GOODS_NOT_DRAFT` 1: An item on sale cannot be deleted
+- `E_GOODS_NOT_IN_TABLE` 1: This candidate is no longer in the candidate list
+- `E_GOODS_NO_CANDIDATE` 1
+- `E_GOODS_NO_IMAGES` 1: The item description has no image digest
+- `E_GOODS_NO_LINK` 1
+- `E_GOODS_NO_QUOTE` 1: This judge does not accept this settlement token
+- `E_GOODS_ORDERS_LEFT` 1
+- `E_GOODS_PAYOUT` 1
+- `E_GOODS_PENDING` 1
+- `E_GOODS_POST_UNSEEN` 1
+- `E_GOODS_QUOTE` 1
+- `E_GOODS_QUOTE_MOVED` 1
+- `E_GOODS_QUOTE_UNREAD` 1: Cannot read the judge's quote in this token
+- `E_GOODS_REFUSED` 1: The item information is incomplete and cannot be saved
+- `E_GOODS_REVOKED` 1: This version has been unlisted on chain
+- `E_GOODS_REVOKE_UNSEEN` 1
+- `E_GOODS_SELLER_KEY` 1
+- `E_GOODS_SERIES` 1
+- `E_GOODS_SERIES_JUDGE` 1
+- `E_GOODS_SERIES_ONE` 1
+- `E_GOODS_SERIES_UNKNOWN` 1
+- `E_GOODS_SIGS` 1
+- `E_GOODS_STALE` 1
+- `E_GOODS_TIME_SHORT` 1
+- `E_GOODS_TOKEN_FOLLOWS` 1
+- `E_GOODS_TOKEN_NOT_ON_CHAIN` 1
+- `E_GOODS_UNLISTED` 1
+- `E_GP_CONTENT` 1
+- `E_GP_NO_CODE` 1
+- `E_GP_ROOT` 1
+- `E_GP_TERMS` 1
+- `E_GP_UNCARRIED` 1
+- `E_GRANT_DIR_EMPTY` 1
+- `E_GRANT_FILE_CHAIN` 1
+- `E_GRANT_FILE_CODE` 1
+- `E_GRANT_FILE_KIT` 1
+- `E_GRANT_NOT_HELD` 1
+- `E_GUILD` 1
+- `E_GUILD_AMANAH` 1
+- `E_GUILD_CLOSED` 1
+- `E_GUILD_MISSING` 1
+- `E_GUILD_PANEL` 1
+- `E_GUILD_POINTER` 1
+- `E_GUILD_QUOTE` 1
+- `E_GUILD_SEQ` 1
+- `E_GUILD_SIG` 1
+- `E_HANDED_OVER` 1
+- `E_HOME_SHARE_UNTOLD` 1: The seller share of one order this month cannot be calculated: its terms are not on this device
+- `E_HOME_UNREACHABLE` 1
+- `E_I18N_BLIND` 1
+- `E_I18N_DASH` 1
+- `E_I18N_DUPLICATE` 1
+- `E_I18N_FALSE_ALARM` 1
+- `E_I18N_KEYSET` 1
+- `E_I18N_KEYSET_BLIND` 1
+- `E_I18N_KEYSET_FALSE_ALARM` 1
+- `E_I18N_MULTILINE` 1
+- `E_I18N_NEGATIVE_CONTRAST` 1
+- `E_I18N_SLOTS` 1
+- `E_I18N_STATUS_LENGTH` 1
+- `E_IDENTITIES_SHAPE` 1
+- `E_IDENTITY_EXISTS` 1
+- `E_IDENTITY_HERE_AS` 1
+- `E_IDENTITY_NAME_TAKEN` 1
+- `E_INSIDE_HOME` 1
+- `E_INSUFFICIENT_FUNDS` 1
+- `E_IO` 1
+- `E_ISSUE` 1
+- `E_JSON` 1
+- `E_JSON_CONTROL` 1
+- `E_JSON_DEPTH` 1
+- `E_JSON_DUPLICATE_KEY` 1
+- `E_JSON_ESCAPE` 1
+- `E_JSON_INT_RANGE` 1
+- `E_JSON_NOT_INT` 1
+- `E_JSON_NUMBER` 1
+- `E_JSON_SYNTAX` 1
+- `E_JSON_TRAILING` 1
+- `E_JSON_UTF8` 1
+- `E_JUDGE` 1
+- `E_JUDGE_ADDRESS` 1
+- `E_JUDGE_AMANAH` 1
+- `E_JUDGE_CLOSED` 1
+- `E_JUDGE_MISSING` 1
+- `E_JUDGE_NOT_LISTED` 1
+- `E_JUDGE_QUOTE` 1
+- `E_JUDGE_SIG` 1
+- `E_JUDGE_SOURCE` 1
+- `E_JUDGE_UNREAD` 1: The judge has not been read yet
+- `E_KDF_BELOW_FLOOR` 1
+- `E_KEYBOX_LOCKED` 1
+- `E_KEYBOX_MISSING` 1
+- `E_KEYBOX_NOT_EMPTY` 1
+- `E_KEYBOX_SHAPE` 1
+- `E_KEYBOX_SLOT` 1
+- `E_KEYCHAIN_MISSING` 1
+- `E_KEYSTORE_PARAMS` 1
+- `E_KEYSTORE_SHAPE` 1
+- `E_KEY_CHARSET` 1
+- `E_KEY_MALFORMED` 1
+- `E_KEY_NOT_STORED` 1
+- `E_KIT_CONTENT` 1
+- `E_KIT_ENTRY_BYTES` 1
+- `E_KIT_EXTRA` 1
+- `E_KIT_FILE` 1
+- `E_KIT_MANIFEST` 1
+- `E_KIT_MANIFEST_ABSENT` 1
+- `E_KIT_PROOF_BYTES` 1
+- `E_KIT_REFUSED` 1
+- `E_KIT_UNREADABLE` 1
+- `E_LADDER_FIRST` 1
+- `E_LADDER_LAST` 1
+- `E_LADDER_ORDER` 1
+- `E_LANDING` 1
+- `E_LEDGER_NOT_FETCHED` 1
+- `E_LEG_CANON` 1
+- `E_LEG_CARRIED` 1
+- `E_LEG_ENVELOPE` 1
+- `E_LEG_KECCAK` 1
+- `E_LEG_SHA256` 1
+- `E_LEG_SIGN` 1
+- `E_LINK` 1
+- `E_LINK_B64` 1
+- `E_LINK_CHAIN` 1
+- `E_LINK_CLOSED` 1
+- `E_LINK_DOC` 1
+- `E_LINK_HASH` 1
+- `E_LINK_MISSING` 1
+- `E_LINK_OTHER_CHAIN` 1: This link is not on the same chain as this case
+- `E_LINK_PREFIX` 1
+- `E_LINK_TX` 1
+- `E_LINK_V` 1
+- `E_LISTING` 1
+- `E_LISTING_AMOUNT` 1
+- `E_LISTING_BIND` 1
+- `E_LISTING_BUYEROPEN` 1
+- `E_LISTING_CHAIN` 1
+- `E_LISTING_CLOSED` 1
+- `E_LISTING_CODEHASH` 1
+- `E_LISTING_CONFIRM_WINDOW` 1
+- `E_LISTING_DELIVERY_WINDOW` 1
+- `E_LISTING_DUP_GUILD` 1
+- `E_LISTING_DUP_JUDGE` 1
+- `E_LISTING_EXPIRY` 1
+- `E_LISTING_FUND` 1
+- `E_LISTING_GUILDS` 1
+- `E_LISTING_JUDGES` 1
+- `E_LISTING_LADDER` 1
+- `E_LISTING_LOGIC` 1
+- `E_LISTING_MISSING` 1
+- `E_LISTING_NONCE` 1
+- `E_LISTING_NO_CANDIDATE` 1
+- `E_LISTING_OPENWINDOW` 1
+- `E_LISTING_ORDER_CLOSED` 1
+- `E_LISTING_ORDER_MISSING` 1
+- `E_LISTING_PAYOUT` 1
+- `E_LISTING_SELLER` 1
+- `E_LISTING_SIG` 1
+- `E_LISTING_TERMS` 1
+- `E_LISTING_TERMS_DOC` 1
+- `E_LISTING_TERMS_HASH` 1
+- `E_LISTING_TOKEN` 1
+- `E_LISTING_V` 1
+- `E_LOCAL_AFTER_SEND` 1
+- `E_LOCAL_SEAL` 1
+- `E_LOCAL_SET_ASIDE` 1
+- `E_LOCKED` 1
+- `E_LOCKED_OUT` 1
+- `E_MACHINE_HELD` 1
+- `E_MACHINE_SHAPE` 1
+- `E_MALFORMED` 1
+- `E_METHOD_MISSING` 4
+- `E_MIRROR_ENTRY` 1
+- `E_MIRROR_OTHER` 1
+- `E_MIRROR_SHAPE` 1
+- `E_NAME_NOT_A_TARGET` 1
+- `E_NAME_NOT_IN_LEDGER` 1
+- `E_NAME_SHAPE` 1
+- `E_NEWER_ELSEWHERE` 1
+- `E_NODE_AUTH` 4
+- `E_NODE_REFUSED` 4
+- `E_NODE_TIMEOUT` 4
+- `E_NODE_TLS` 4
+- `E_NONCE_USED` 1
+- `E_NOT_ADOPTABLE` 1
+- `E_NOT_AN_ORIGINAL` 1
+- `E_NOT_AUDITED` 1
+- `E_NOT_A_DIRECTORY` 1
+- `E_NOT_A_FILE` 1
+- `E_NOT_A_FOLDER` 1
+- `E_NOT_A_HOME` 1
+- `E_NOT_A_REPO` 1
+- `E_NOT_CANONICAL` 1
+- `E_NOT_HIS_BOOK` 1
+- `E_NOT_THIS_LEDGER` 1
+- `E_NO_BYTES` 1
+- `E_NO_CHAIN_ID` 1
+- `E_NO_ENDPOINT` 4
+- `E_NO_GENESIS` 1
+- `E_NO_HOME` 1
+- `E_NO_HOME_DIR` 1
+- `E_NO_IDENTITY` 1
+- `E_NO_REGISTRY` 1
+- `E_NO_WORDS` 1
+- `E_NUMBER` 1
+- `E_OBJECT_MISSING` 1
+- `E_OCCUPIED` 1
+- `E_OFFER_CANDIDATE` 1
+- `E_ONLY_GRANTS_HELD` 1
+- `E_ORDERS_CARD` 1
+- `E_ORDERS_COMPANY_OFF` 1
+- `E_ORDERS_COMPANY_SHUT` 1
+- `E_ORDERS_DATE` 1
+- `E_ORDERS_EXPORT_DIR` 1
+- `E_ORDERS_LIMIT_FULL` 1
+- `E_ORDERS_NONE` 1
+- `E_ORDERS_NO_RECORD` 1
+- `E_ORDERS_OWN` 1
+- `E_ORDERS_SELLER_KEY` 1
+- `E_ORDERS_SELLER_UNKNOWN` 1
+- `E_ORDERS_STATE` 1
+- `E_ORDER_BUYER` 1
+- `E_ORDER_OPENBY` 1
+- `E_ORDER_PAYOUT` 1
+- `E_ORDER_PREV` 1
+- `E_P1_NOT_LISTING` 1
+- `E_P3_COMPANY_FORM` 1: This quote does not support the selected proposal format
+- `E_P3_COMPANY_OFF` 1
+- `E_P3_COMPANY_SHUT` 1
+- `E_P3_EXPORT_DIR` 1
+- `E_P3_JUDGE_PARTY` 1
+- `E_P3_NOT_LINK` 1
+- `E_P3_NO_CANDIDATE` 1
+- `E_P3_NO_KEY` 1
+- `E_P3_OFFER_RETIRED` 1: The offer was signed by an old key the seller has replaced, and the registry does not have it either
+- `E_P3_OVER_CAP` 1
+- `E_P3_PAY` 1
+- `E_P3_PRICE_STALE` 1
+- `E_P3_QUOTE` 1: The listing contains only the quote digest, and the quote text could not be read from the chain; no transfer was made
+- `E_P3_SHORT` 1
+- `E_P5_COMPANY_SHUT` 1
+- `E_P5_NONE` 1
+- `E_P6_DEPOSIT_SHORT` 1: The seller's deposit is short, so this order cannot open a case for now
+- `E_P6_FEE_GIVEN` 1
+- `E_P6_HANDED` 1
+- `E_P6_PAST_LACKS` 1: The past contract does not support this action
+- `E_P6_SETTLE_UNPOSTED` 1: This settlement offer is not on the board
+- `E_P6_SETTLE_UNREAD` 1: The settlement offer is on the board, and this device has not read the board yet
+- `E_P6_SWEEP_WHO` 1
+- `E_P7_FEES` 1: Cannot read the fees for this transaction
+- `E_P7_RECORD` 1
+- `E_PACK` 1
+- `E_PACK_ATTACHMENT` 1
+- `E_PACK_ATTACHMENTS` 1
+- `E_PACK_ATTACHMENT_HASH` 1
+- `E_PACK_ATTACHMENT_UNNAMED` 1
+- `E_PACK_CASE` 1
+- `E_PACK_CASE_MISMATCH` 1
+- `E_PACK_CHAIN` 1
+- `E_PACK_CHAIN_MISMATCH` 1
+- `E_PACK_CLOSED` 1
+- `E_PACK_HASH` 1
+- `E_PACK_INSTANCE` 1
+- `E_PACK_INSTANCE_MISMATCH` 1
+- `E_PACK_LINK` 1
+- `E_PACK_LISTING` 1
+- `E_PACK_MISSING` 1
+- `E_PACK_ORDER` 1
+- `E_PACK_RECEIPT` 1
+- `E_PACK_V` 1
+- `E_PASSWORDS_DIFFER` 1
+- `E_PASSWORD_LONG` 1
+- `E_PASSWORD_SHORT` 1
+- `E_PASTE_ACTION` 1
+- `E_PASTE_DOMAIN` 1
+- `E_PASTE_FORM` 1
+- `E_PASTE_NO_OFFER` 1
+- `E_PASTE_SIGNER` 1
+- `E_PATH_RELATIVE` 1
+- `E_PAYLOAD_REFUSED` 1
+- `E_PAYWAYS_FUND` 1: Invalid vault address
+- `E_PAYWAYS_OPEN_WINDOW` 1: Invalid case-opening period format
+- `E_PHRASE_CONFIRM` 1
+- `E_PHRASE_INVALID` 1
+- `E_PHRASE_WORDS` 1
+- `E_PIN_SET` 1
+- `E_PIN_SHAPE` 1
+- `E_PIN_WRONG` 1
+- `E_PLACE_ONE_LINE` 1
+- `E_PL_SEGMENT_HASH` 1: The text does not match the terms
+- `E_PL_SEGMENT_READ` 1: Cannot read this file
+- `E_POOL_GAS` 1: This guild's roster is too long; opening the case or the draw cannot complete in one transaction
+- `E_POOL_NO_GUILDTERMS` 1: The guild has not provided a covenant
+- `E_POOL_NO_LANE` 1: The guild channel is not open on this chain
+- `E_POOL_NO_QUOTE` 1: The guild has no quote in this token
+- `E_POOL_PACE` 1: This guild's quoted acceptance period is shorter than the minimum this chain requires
+- `E_POOL_PANEL_EMPTY` 1: The roster is empty after excluding the buyer and seller
+- `E_POOL_PANEL_EXPIRED` 1: The guild's panel has expired
+- `E_POOL_PANEL_HASH` 1: The guild roster does not match the roster book record
+- `E_POOL_PANEL_WORD` 1: A panel judge's covenant differs from the guild's covenant
+- `E_POOL_POINTER` 1: Cannot read the guild pointer
+- `E_POOL_QUOTE_FORM` 1: The guild's quote format is invalid
+- `E_POOL_ROSTER` 1: Cannot parse the guild roster
+- `E_POOL_ROSTER_EMPTY` 1: The guild roster has no judges
+- `E_PREV` 1
+- `E_PREV_SEQ` 1
+- `E_PRIMARY_ALREADY` 1
+- `E_PRIMARY_DELETE` 1
+- `E_PRIMARY_NO_KEYFILE` 1
+- `E_PROPOSAL_CHAIN` 1
+- `E_PROPOSAL_CONTRIBUTION` 1
+- `E_PROPOSAL_DUP_DOCUMENT` 1
+- `E_PROPOSAL_DUP_ISSUE` 1
+- `E_PROPOSAL_EMPTY` 1
+- `E_PROPOSAL_ISSUE` 1
+- `E_PROPOSAL_ISSUE_TOKEN` 1
+- `E_PROPOSAL_READ` 1
+- `E_PROPOSAL_SHARE_ZERO` 1
+- `E_PROPOSAL_TOKEN` 1
+- `E_PROPOSAL_V` 1
+- `E_PROPOSAL_WINDOW` 1
+- `E_PROXY_CREDENTIALS_MISSING` 4
+- `E_PROXY_CREDENTIALS_REFUSED` 4
+- `E_PROXY_UNREACHABLE` 4
+- `E_PUBLISH_NO_KIT` 1
+- `E_QUEUE_EMPTY` 1
+- `E_QUEUE_SHAPE` 1
+- `E_QUOTE_FEED` 4
+- `E_QUOTE_FIELD` 1
+- `E_QUOTE_FORM` 1: The candidate's quote format is invalid
+- `E_QUOTE_LEN` 1
+- `E_R2_DOSSIER` 1
+- `E_R2_FORM` 1
+- `E_R2_LISTING` 1
+- `E_R2_NO_COMPLIANCE` 1
+- `E_R2_RECEIPT` 1
+- `E_RATE_LIMITED` 4
+- `E_READS_UNKEPT` 1
+- `E_READ_ONLY` 1
+- `E_RECEIPT` 1
+- `E_RECEIPT_B64` 1
+- `E_RECEIPT_BUYER` 1
+- `E_RECEIPT_CANDIDATE` 1
+- `E_RECEIPT_CLOSED` 1
+- `E_RECEIPT_DOC` 1
+- `E_RECEIPT_MISSING` 1
+- `E_RECEIPT_OPENBY` 1
+- `E_RECEIPT_PAYOUT` 1
+- `E_RECEIPT_PREFIX` 1
+- `E_RECEIPT_PREV` 1
+- `E_RECEIPT_SEQ` 1
+- `E_RECEIPT_SIG` 1
+- `E_RECEIPT_TERMS` 1
+- `E_RECEIPT_V` 1
+- `E_RECIPIENT` 1
+- `E_RECOVERY_NOT_PRIMARY` 1
+- `E_RECOVERY_NO_MATCH` 1
+- `E_REF_MISSING` 1
+- `E_REGISTRY_CROSS_ROLE` 1
+- `E_REGISTRY_DUPLICATE` 1
+- `E_REGISTRY_EMPTY` 1
+- `E_REGISTRY_NO_SOURCE` 1
+- `E_REMOTE_CERT` 1
+- `E_REMOTE_KIT` 1
+- `E_REMOTE_NOT_HTTPS` 1
+- `E_REMOTE_REDIRECT` 1
+- `E_REMOTE_STATUS` 1
+- `E_REMOTE_TIMEOUT` 1
+- `E_REMOTE_TOO_LARGE` 1
+- `E_REMOTE_UNREACHABLE` 1
+- `E_RESTORE_PARTIAL` 1
+- `E_RETRACT_NOT_A_WORK` 1
+- `E_RETRACT_NOT_IN_LEDGER` 1
+- `E_RETRACT_REPEATED` 1
+- `E_RETRACT_SHAPE` 1
+- `E_REVOKE_NOT_A_GRANT` 1
+- `E_REVOKE_NOT_IN_LEDGER` 1
+- `E_RUNG` 1
+- `E_RUNG_BEARER` 1
+- `E_RUNG_BUYER` 1
+- `E_RUNG_CLOSED` 1
+- `E_RUNG_MISSING` 1
+- `E_RUNG_NOTE` 1
+- `E_RUNG_SELLER` 1
+- `E_RUNG_SUM` 1
+- `E_S7_BIND` 1
+- `E_S7_FORM` 1
+- `E_S7_LISTING` 1
+- `E_S7_NOT_WHOLE` 1
+- `E_S7_NO_DIR` 1
+- `E_S7_NO_ORDER` 1
+- `E_S7_PACK` 1
+- `E_S7_RECEIPT` 1
+- `E_S7_SELFCHECK` 1
+- `E_S7_TRANSCRIPT` 1: Failed to write the transcript
+- `E_S7_UNWRITABLE` 1
+- `E_S9_NO_ENDPOINTS` 1
+- `E_S9_NO_KEY` 1
+- `E_S9_SECTION` 1
+- `E_SCAN_REFUSED` 4
+- `E_SCAN_UNTRACED` 1
+- `E_SEAM_FILE` 1
+- `E_SEAM_FORM` 1
+- `E_SEAM_PATH` 1
+- `E_SEAM_PREFIX` 1
+- `E_SEAT_DOMAIN` 1
+- `E_SEAT_UNSEATED` 1
+- `E_SEND_FAILED` 1
+- `E_SEQ` 1
+- `E_SERVICE_KEY_MISSING` 4
+- `E_SERVICE_UNSERVED` 4
+- `E_SETTINGS_SHAPE` 1
+- `E_SETTLE` 1
+- `E_SETTLE_BPS` 1
+- `E_SETTLE_CHAIN` 1
+- `E_SETTLE_CLOSED` 1
+- `E_SETTLE_EXPIRY` 1
+- `E_SETTLE_INSTANCE` 1
+- `E_SETTLE_MISSING` 1
+- `E_SETTLE_SIG` 1
+- `E_SETTLE_V` 1
+- `E_SIGN_FAILED` 1
+- `E_SIG_FORM` 1
+- `E_SIG_HIGH_S` 1
+- `E_SIG_RANGE` 1
+- `E_SIG_RECOVER` 1
+- `E_SIG_SIGNER` 1
+- `E_SIG_V` 1
+- `E_SPEC` 1
+- `E_SUBJECT_MISSING` 1
+- `E_TAG` 1
+- `E_TERMS` 1
+- `E_TERMS_AMOUNT` 1
+- `E_TERMS_BLOCK` 1
+- `E_TERMS_BUYEROPEN` 1
+- `E_TERMS_CHAIN` 1
+- `E_TERMS_CLOSED` 1
+- `E_TERMS_COMPLIANCE` 1
+- `E_TERMS_CONFIRM_WINDOW` 1
+- `E_TERMS_DELIVERY` 1
+- `E_TERMS_DELIVERY_WINDOW` 1
+- `E_TERMS_DUP_GUILD` 1
+- `E_TERMS_DUP_JUDGE` 1
+- `E_TERMS_EXPIRY` 1
+- `E_TERMS_FENCES` 1
+- `E_TERMS_FUND` 1
+- `E_TERMS_GOODS` 1
+- `E_TERMS_GUILDS` 1
+- `E_TERMS_JUDGES` 1
+- `E_TERMS_LADDER` 1
+- `E_TERMS_LOGIC` 1
+- `E_TERMS_MISMATCH` 1
+- `E_TERMS_MISSING` 1
+- `E_TERMS_NONCE` 1
+- `E_TERMS_NO_CANDIDATE` 1
+- `E_TERMS_OPENWINDOW` 1
+- `E_TERMS_OUTSIDE` 1
+- `E_TERMS_PAYOUT` 1
+- `E_TERMS_SELLER` 1
+- `E_TERMS_SERIES` 1
+- `E_TERMS_TOKEN` 1
+- `E_TERMS_UNCLOSED` 1
+- `E_TERMS_UTF8` 1
+- `E_TERMS_V` 1
+- `E_TOO_LARGE` 1
+- `E_TRANSACTION` 1
+- `E_TX_NOT_ITSELF` 1
+- `E_UNACCOUNTED` 1
+- `E_UNANSWERED` 1
+- `E_UNCHECKED` 4
+- `E_UNDERPRICED` 1
+- `E_UNKNOWN` 1
+- `E_UTF8` 1
+- `E_VALUE_CHARSET` 1
+- `E_V_NOT_SENT` 1
+- `E_V_ROTATE_DECIDED` 1
+- `E_V_ROTATE_DESKTOP` 1: This seat has been used, or it cannot be determined whether it has been used
+- `E_V_ROTATE_ENTERED` 1: The new key already has a record on the succession book
+- `E_V_ROTATE_HELD` 1: The seller key still holds a balance
+- `E_V_ROTATE_MOVED` 1: This key's record has been handed over
+- `E_V_ROTATE_NOT_LANDED` 1: After the handover, the current key read on chain is not the new key
+- `E_V_ROTATE_NO_CHAIN` 1: No chain could read the key change book
+- `E_V_ROTATE_RECORD` 1
+- `E_WATCH_ARCHIVE` 1: The item archive on this device has no version matching this receipt, so the listing and terms cannot be read
+- `E_WATCH_BIND` 1
+- `E_WATCH_CANDIDATE` 1
+- `E_WATCH_COMPANY_CODE` 1
+- `E_WATCH_COMPANY_GUILD` 1
+- `E_WATCH_NO_ENDPOINT` 1
+- `E_WATCH_NO_PENDING` 1
+- `E_WATCH_POOL` 1
+- `E_WATCH_READ` 1
+- `E_WATCH_RECORD` 1
+- `E_WATCH_SELLER` 1
+- `E_WATCH_SERIES` 1: This receipt is not an installment of this shop's series that can follow on
+- `E_WATCH_SIG` 1
+- `E_WATCH_STATUS` 1
+- `E_WATCH_TERMS` 1
+- `E_WORKER_PANICKED` 1
+- `E_WRONG_CHAIN` 4
+- `E_ZK_ABSENT` 1
+- `token-decimals-bad` 1
+- `token-decimals-manual` 1
 
 Cases under an earlier generation of the standard:
 
@@ -241,7 +1033,8 @@ Cases under an earlier generation of the standard:
 - `E_FLOW_NO_FLOW` 1: no in-flight record with this `--flow`.
 - `E_FLOW_NOTHING_NEXT` 1: the record has no step for you to take; its state in the answer.
 - `E_FLOW_NOT_HELD` 1: the key that must sign this record is not on this machine.
-- `E_FLOW_UNSAVED`, `E_FLOW_UNREAD` 1: the in-flight record could not be written or read.
+- `E_FLOW_UNSAVED` 1: the in-flight record could not be written.
+- `E_FLOW_UNREAD` 1: the in-flight record could not be read.
 - `E_L1_FEE` 1: OP's L1 data fee could not be read.
 - `E_FLOW_CLAIM_FAILS` 1: the claim's inner call would fail on mainnet, so the funds would not arrive; nothing sent.
 - `E_FLOW_L1_CODE` 1: `wallet-bridge` to mainnet: the key's mainnet address has code, so claimed ETH could stay in the portal; nothing sent.
@@ -294,7 +1087,10 @@ Cases under an earlier generation of the standard:
 - `E_DELIVER_ORIGINAL` 1: the seller's delivery record for the order is not on this machine.
 - `E_DELIVER_LATE` 1: `seller-claim`: the delivery window has passed on chain; nothing sent.
 - `E_DELIVER_PHASE` 1: `seller-claim`: the case is not funded, or its judge has not accepted; nothing sent.
-- `E_TERMS_EXPORT_UNPOSTED`, `E_TERMS_EXPORT_MISMATCH`, `E_TERMS_EXPORT_NOT_OPENED`, `E_TERMS_EXPORT_NO_NODES` 1: `terms-export`: the board holds no listing of those terms by that seller; the text read does not hash to the terms hash; the instance has no `Opened`; a chain that is no known network and no nodes given. Nothing written.
+- `E_TERMS_EXPORT_UNPOSTED` 1: `terms-export`: the board holds no listing of those terms by that seller; nothing written.
+- `E_TERMS_EXPORT_MISMATCH` 1: `terms-export`: the text read does not hash to the terms hash; nothing written.
+- `E_TERMS_EXPORT_NOT_OPENED` 1: `terms-export`: the instance has no `Opened`; nothing written.
+- `E_TERMS_EXPORT_NO_NODES` 1: `terms-export`: a chain that is no known network and no nodes given; nothing written.
 - `E_EVIDENCE_NOT_KEPT` 1: no evidence sheet with that manifest is kept on this machine for the order.
 - `E_GOODS_FUND_SELLER` 1: `acceptFunding` is sent by the vault, never by the seller key.
 - `E_GOODS_FUND_UNSET` 1: no vault is set up to fund the deposit.
@@ -617,6 +1413,7 @@ Each line: flag, value. A secret flag's file form (`--<flag>-file`) stands for t
 - `--coins`: `chain-check`, `chain-add` of a custom wallet chain: its coin addresses, comma or space separated.
 - `--company`: the company address (hex20); absent: the identity's setting.
 - `--continue`: `true` or `false`: a key rotation hands the record on, or makes a new key only; absent: `false`.
+- `--count`: `message-list`: at most this many messages; absent: 200.
 - `--data`: path to the data root folder; every seller and buyer verb must be given it.
 - `--deadline-mins`: swap: minutes until the swap expires, 10, 20 or 30; absent: 20.
 - `--decimals`: a token's decimals typed by hand, 0 to 77, for a contract that answers no `decimals()`; absent: read on chain.
@@ -713,6 +1510,7 @@ Each line: flag, value. A secret flag's file form (`--<flag>-file`) stands for t
 - `--scan`: `true` or `false`: run the startup scan over stored orders; absent: `false`.
 - `--seat`: a seat name on the case.
 - `--segment`: which hashed segment: `goods` or `delivery`.
+- `--seller`: `terms-export`: the seller address (hex20) that published the terms hash.
 - `--send`: `true` or `false`: sign, send and wait for the receipt; absent: `false`, the transaction built and answered, not sent.
 - `--series-id`: `new`, `none`, or the id (hex32) of one of this seat's series; another id is refused; absent: unchanged.
 - `--settle`: a settlement offer: a file holding it, or `eravon://open?e=…` link text naming the offer posted on the board.
@@ -731,6 +1529,7 @@ Each line: flag, value. A secret flag's file form (`--<flag>-file`) stands for t
 - `--tab`: `active` or `done` (order lists); `dossier` or `statement` (exports); absent: every order, an export refuses.
 - `--table`: path to an endpoint table file, one value; absent: the identity's stored endpoints.
 - `--terms`: path to a terms document, or a stored terms id.
+- `--terms-hash`: `terms-export`: the terms hash (hex32) of the order to write, with `--seller`.
 - `--test-mode`: `on` or `off`: a key born by `vault-init`, `seller-vault-import`, `buyer-vault-import`, `vault-import-words`, `vault-new-key`, `vault-reset`, `vault-restore`, `vault-rebuild` in test mode or not; absent: as the current key's home, off with none.
 - `--text`: what a complaint says; a message's words.
 - `--through`: `message-read`: the message number read through.

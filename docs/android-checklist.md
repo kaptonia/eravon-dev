@@ -55,9 +55,9 @@ Use a phone without Eravon installed for items 1 to 4.
 
 14. **Refused**: refuse the notification permission when asked. It is not asked again on the next start. A reminder that
     would have been a notification is said in the app, not more than once per kind in a row.
-15. **Allowed**: allow notifications in the system settings (Settings › Notifications in the app opens them). With the
+15. **Allowed**: allow notifications in the system settings (Settings › Messages and notifications in the app opens them). With the
     app open, an order near its deadline gives one system notification.
-16. **Background watch, locked**: turn on Settings › Notifications › Background watch, lock the phone, and have the
+16. **Background watch, locked**: turn on Settings › Messages and notifications › Background watch, lock the phone, and have the
     seller deliver an order. Within about fifteen minutes one notification comes: the product name as its title,
     "The seller delivered; please confirm receipt" as its text, no order number. Tapping it opens the app.
 17. **Background watch, killed**: with the watch on, force-stop the app in system settings, restart the phone, and

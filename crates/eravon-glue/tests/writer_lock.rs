@@ -1,5 +1,7 @@
+#[cfg(unix)]
 use eravon_glue::LedgerDir;
 
+#[cfg(unix)]
 fn scratch(tag: &str) -> std::path::PathBuf {
     let p = std::env::temp_dir().join(format!("eravon-store-lock-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&p);
@@ -7,6 +9,7 @@ fn scratch(tag: &str) -> std::path::PathBuf {
     p
 }
 
+#[cfg(unix)]
 fn names(dir: &std::path::Path) -> Vec<String> {
     let mut v: Vec<String> = std::fs::read_dir(dir).expect("listed").filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect();
     v.sort();

@@ -1,6 +1,6 @@
 # Eravon 用户手册
 
-本手册介绍 Eravon 0.1.4 版的桌面客户端(`eravon-app`,供卖家与买家使用)与安卓手机版(只有买家端,见 6.5 节),并简要介绍命令行(`eravon`)。卖家在桌面客户端发布商品,买家在桌面客户端或安卓手机版打开付款链接付款,两边都不经网页。
+本手册介绍 Eravon 0.1.5 版的桌面客户端(`eravon-app`,供卖家与买家使用)与安卓手机版(只有买家端,见 6.5 节),并简要介绍命令行(`eravon`)。卖家在桌面客户端发布商品,买家在桌面客户端或安卓手机版打开付款链接付款,两边都不经网页。
 
 ## 1. Eravon 是什么
 
@@ -21,13 +21,14 @@ Eravon 在以太坊上运行托管订单。每一笔订单是一个合约实例,
 
 ## 2. 构建与启动
 
-0.1.4 版以安装包发布在[发布页](https://github.com/kaptonia/eravon/releases/tag/v0.1.4),可用 [`SHA256SUMS.txt`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/SHA256SUMS.txt) 核对;各包怎样安装见 README 的「安装」一节:
+0.1.5 版以安装包发布在[发布页](https://github.com/kaptonia/eravon/releases/tag/v0.1.5),可用 [`SHA256SUMS.txt`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/SHA256SUMS.txt) 核对;各包怎样安装见 README 的「安装」一节:
 
-- macOS 11 起,Apple 芯片:[`ERAVON-0.1.4-macos-arm64.dmg`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-macos-arm64.dmg) 或 [`ERAVON-0.1.4-macos-arm64.pkg`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-macos-arm64.pkg)。窗口从 `Eravon.app` 打开;命令行是 `Eravon.app/Contents/MacOS/eravon`,用 pkg 安装时另有 `/usr/local/bin/eravon`。数据在 `~/Library/Application Support/ERAVON/`。
-- Linux x86_64,glibc 2.31 起:[`eravon-app_0.1.4_amd64.deb`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/eravon-app_0.1.4_amd64.deb)(窗口从应用菜单打开,`eravon-app` 与 `eravon` 装在 `/usr/bin`)或 [`ERAVON-0.1.4-x86_64.AppImage`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-x86_64.AppImage)(带 `window` 运行)。数据在 `~/.local/share/ERAVON/`。
-- Windows 10 与 11,x86_64:[`ERAVON-0.1.4-windows-x86_64.msi`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-windows-x86_64.msi)(为当前用户或所有用户安装,从开始菜单的「Eravon」打开,命令行是安装文件夹里的 `eravon-cli.exe`)或 [`ERAVON-0.1.4-windows-x86_64.zip`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-windows-x86_64.zip)(解压后双击 `eravon-app.exe`,命令行是旁边的 `eravon-cli.exe`)。数据在 `%LOCALAPPDATA%\ERAVON\`。
-- 安卓 11 起,arm64:[`ERAVON-0.1.4-android-arm64.apk`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-android-arm64.apk)(只有买家端);装法与核签名证书见 README 的「安装」一节。
-- 源码:[`eravon-0.1.4-src.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/eravon-0.1.4-src.tar.gz),照下文构建。
+- macOS 11 起,Apple 芯片:[`ERAVON-0.1.5-macos-arm64.dmg`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-macos-arm64.dmg) 或 [`ERAVON-0.1.5-macos-arm64.pkg`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-macos-arm64.pkg)。窗口从 `Eravon.app` 打开;命令行是 `Eravon.app/Contents/MacOS/eravon`,用 pkg 安装时另有 `/usr/local/bin/eravon`。数据在 `~/Library/Application Support/ERAVON/`。
+- Linux x86_64,glibc 2.31 起:[`eravon-app_0.1.5_amd64.deb`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-app_0.1.5_amd64.deb)(窗口从应用菜单打开,`eravon-app` 与 `eravon` 装在 `/usr/bin`)或 [`ERAVON-0.1.5-x86_64.AppImage`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-x86_64.AppImage)(带 `window` 运行)。数据在 `~/.local/share/ERAVON/`。
+- Windows 10 与 11,x86_64:[`ERAVON-0.1.5-windows-x86_64.msi`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-windows-x86_64.msi)(为当前用户或所有用户安装,从开始菜单的「Eravon」打开,命令行是安装文件夹里的 `eravon-cli.exe`)或 [`ERAVON-0.1.5-windows-x86_64.zip`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-windows-x86_64.zip)(解压后双击 `eravon-app.exe`,命令行是旁边的 `eravon-cli.exe`)。数据在 `%LOCALAPPDATA%\ERAVON\`。
+- Linux 服务器,x86_64 与 aarch64:[`eravon-0.1.5-linux-x86_64-musl.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-0.1.5-linux-x86_64-musl.tar.gz) 或 [`eravon-0.1.5-linux-aarch64-musl.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-0.1.5-linux-aarch64-musl.tar.gz)(只有命令行 `eravon`,静态链接,不含窗口;解开后把 `eravon` 放进 `PATH`)。数据在 `~/.local/share/ERAVON/`。
+- 安卓 11 起,arm64:[`ERAVON-0.1.5-android-arm64.apk`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-android-arm64.apk)(只有买家端);装法与核签名证书见 README 的「安装」一节。
+- 源码:[`eravon-0.1.5-src.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-0.1.5-src.tar.gz),照下文构建。
 
 ### 2.1 构建
 
@@ -98,6 +99,18 @@ target/release/eravon-app bundle --at <目录> --data <数据目录>
 - Windows 上数据仍在 `%LOCALAPPDATA%\ERAVON\`,换装 msi 不动它,卸载 msi 也不删它。msi 与原来解压的文件夹可以并存,但为当前用户装 msi 时,原文件夹若已在 `PATH` 里,终端里跑到的仍是旧版的 `eravon-cli`:先在旧版里关掉「启用 eravon 命令」,或删掉原文件夹。AI 应用的配置写的是 `eravon-cli.exe` 的完整路径,换装后请在「设置 › 命令行与 AI 控制」里重新复制配置。0.1.3 没有检查更新,这一次请手动下载。
 - 读 `wallet-balance`、`wallet-tx` 旧答面、给 `seller-order-label` 传 `--buyer`、调 `erx order-no` 的脚本要改。
 - 安卓覆盖安装 0.1.3 即可(版本码 10401,高于 10301;须是同一把签名签的包),原有数据照用。
+
+### 2.7 从 0.1.4 升级
+
+直接覆盖安装,原有数据照用,不用手工一步:
+
+- 设置档的格式没变;打开旧数据时,各预置链补上日志索引节点,Base 补上记录起块,只落在 Sepolia 一条链上的测试身份补上 OP Sepolia。
+- **Base 成了交易链**:已添加 Base 的身份,升级后 Base 由钱包链变成交易链,可以在 Base 上发布商品、下单。
+- **案内消息要开通**:升级后在「设置 › 消息与通知」开通才能收发。
+- **升级后不要再用旧版打开同一份数据**:0.1.4 不认案内消息与证据待送的记录;本版的免 Gas 兑换与 OP 提取的在途记录,0.1.4 认不出,会一直显示在途,那条链也移除不了;0.1.4 仍把 Base 当钱包链。
+- **Windows**:覆盖安装 0.1.5 的 msi 即可(选与 0.1.4 相同的安装范围:为当前用户或为所有用户),数据仍在 `%LOCALAPPDATA%\ERAVON\`。0.1.4 留在数据目录里的通知明文档 `notify.log` 在头一次解锁时删除,不用你做什么。
+- **命令行脚本**:带 `wallet-balance --usd` 的去掉这一旗;读 `settings-cli-path` 的 `state`、更新动词的 `phase`、按 `E_UNREACHABLE` 判直发被拒的脚本要改。
+- **安卓**:覆盖安装 0.1.4 即可(版本码 10501,高于 10401;须是同一把签名签的包),原有数据照用。往后的新版可在「设置 › 关于」里下载安装。
 
 ## 3. 首次启动与安全
 

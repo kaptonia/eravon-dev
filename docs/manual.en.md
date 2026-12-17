@@ -1,6 +1,6 @@
 # Eravon User Manual
 
-This manual covers version 0.1.4 of the Eravon desktop app (`eravon-app`) for sellers and buyers, the Android app (buyer side only, see 6.5) and, briefly, the command line (`eravon`). The seller publishes products in the desktop app, the buyer opens the payment link and pays in the desktop app or the Android app, and neither goes through a web page.
+This manual covers version 0.1.5 of the Eravon desktop app (`eravon-app`) for sellers and buyers, the Android app (buyer side only, see 6.5) and, briefly, the command line (`eravon`). The seller publishes products in the desktop app, the buyer opens the payment link and pays in the desktop app or the Android app, and neither goes through a web page.
 
 ## 1. What Eravon is
 
@@ -21,13 +21,14 @@ The roles:
 
 ## 2. Building and starting
 
-Version 0.1.4 is released as packages on the [release page](https://github.com/kaptonia/eravon/releases/tag/v0.1.4), with [`SHA256SUMS.txt`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/SHA256SUMS.txt) to check them; the README's Install section says how to install each:
+Version 0.1.5 is released as packages on the [release page](https://github.com/kaptonia/eravon/releases/tag/v0.1.5), with [`SHA256SUMS.txt`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/SHA256SUMS.txt) to check them; the README's Install section says how to install each:
 
-- macOS 11 or later on Apple silicon: [`ERAVON-0.1.4-macos-arm64.dmg`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-macos-arm64.dmg) or [`ERAVON-0.1.4-macos-arm64.pkg`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-macos-arm64.pkg). The window opens from `Eravon.app`; the command line is `Eravon.app/Contents/MacOS/eravon`, and the pkg also installs `/usr/local/bin/eravon`. Data lives in `~/Library/Application Support/ERAVON/`.
-- Linux x86_64 with glibc 2.31 or later: [`eravon-app_0.1.4_amd64.deb`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/eravon-app_0.1.4_amd64.deb) (the window from the applications menu, `eravon-app` and `eravon` in `/usr/bin`) or [`ERAVON-0.1.4-x86_64.AppImage`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-x86_64.AppImage) (run it with `window`). Data lives in `~/.local/share/ERAVON/`.
-- Windows 10 and 11 on x86_64: [`ERAVON-0.1.4-windows-x86_64.msi`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-windows-x86_64.msi) (installs for the current user or all users; open "Eravon" from the Start menu, the command line being `eravon-cli.exe` in the install folder) or [`ERAVON-0.1.4-windows-x86_64.zip`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-windows-x86_64.zip) (unpack it and double-click `eravon-app.exe`, the command line being `eravon-cli.exe` beside it). Data lives in `%LOCALAPPDATA%\ERAVON\`.
-- Android 11 or later, arm64: [`ERAVON-0.1.4-android-arm64.apk`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/ERAVON-0.1.4-android-arm64.apk) (buyer side only); how to install and check its signing certificate is under "Install" in the README.
-- The source: [`eravon-0.1.4-src.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.4/eravon-0.1.4-src.tar.gz), built as below.
+- macOS 11 or later on Apple silicon: [`ERAVON-0.1.5-macos-arm64.dmg`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-macos-arm64.dmg) or [`ERAVON-0.1.5-macos-arm64.pkg`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-macos-arm64.pkg). The window opens from `Eravon.app`; the command line is `Eravon.app/Contents/MacOS/eravon`, and the pkg also installs `/usr/local/bin/eravon`. Data lives in `~/Library/Application Support/ERAVON/`.
+- Linux x86_64 with glibc 2.31 or later: [`eravon-app_0.1.5_amd64.deb`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-app_0.1.5_amd64.deb) (the window from the applications menu, `eravon-app` and `eravon` in `/usr/bin`) or [`ERAVON-0.1.5-x86_64.AppImage`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-x86_64.AppImage) (run it with `window`). Data lives in `~/.local/share/ERAVON/`.
+- Windows 10 and 11 on x86_64: [`ERAVON-0.1.5-windows-x86_64.msi`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-windows-x86_64.msi) (installs for the current user or all users; open "Eravon" from the Start menu, the command line being `eravon-cli.exe` in the install folder) or [`ERAVON-0.1.5-windows-x86_64.zip`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-windows-x86_64.zip) (unpack it and double-click `eravon-app.exe`, the command line being `eravon-cli.exe` beside it). Data lives in `%LOCALAPPDATA%\ERAVON\`.
+- Linux servers, x86_64 and aarch64: [`eravon-0.1.5-linux-x86_64-musl.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-0.1.5-linux-x86_64-musl.tar.gz) or [`eravon-0.1.5-linux-aarch64-musl.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-0.1.5-linux-aarch64-musl.tar.gz) (only the command line `eravon`, statically linked, no window; unpack it and put `eravon` on your `PATH`). Data lives in `~/.local/share/ERAVON/`.
+- Android 11 or later, arm64: [`ERAVON-0.1.5-android-arm64.apk`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/ERAVON-0.1.5-android-arm64.apk) (buyer side only); how to install and check its signing certificate is under "Install" in the README.
+- The source: [`eravon-0.1.5-src.tar.gz`](https://github.com/kaptonia/eravon/releases/download/v0.1.5/eravon-0.1.5-src.tar.gz), built as below.
 
 ### 2.1 Building
 
@@ -98,6 +99,18 @@ Install over the old version; the data is kept and there is no step to take by h
 - On Windows, data stays in `%LOCALAPPDATA%\ERAVON\`; installing the msi does not touch it and uninstalling it does not delete it. The msi and the unpacked folder can stand side by side, but with the msi installed for the current user, a folder already on `PATH` still answers `eravon-cli` in a terminal: first turn "Enable the eravon command" off in the old version, or delete the folder. An AI app's configuration holds the full path of `eravon-cli.exe`; after the switch, copy the configuration again under Settings › Command line and AI control. 0.1.3 has no update check: download this version by hand.
 - Scripts reading the old `wallet-balance` or `wallet-tx` answers, passing `--buyer` to `seller-order-label` or calling `erx order-no` need changing.
 - On Android, install over 0.1.3 (version code 10401, above 10301; it must be signed with the same key); your data is used as it is.
+
+### 2.7 Upgrading from 0.1.4
+
+Install over it; your data is used as it is, with no step by hand:
+
+- The settings file's format has not changed; on opening the old data, each preset chain gets its log index node, Base gets its starting block for records, and a test identity only on Sepolia gets OP Sepolia.
+- **Base becomes a trade chain**: for an identity that added Base, Base turns from a wallet chain into a trade chain after the upgrade, and products can be published and orders placed on it.
+- **Case messages need setting up**: after the upgrade, set them up under **Settings › Messages and notifications** to send and receive.
+- **Once upgraded, do not open the same data with the old version**: 0.1.4 does not know the records of case messages and evidence waiting to be sent; it cannot tell what this version's gas-free swaps and OP withdrawals in transit are, shows them in transit forever, and cannot remove their chain; and 0.1.4 still treats Base as a wallet chain.
+- **Windows**: install the 0.1.5 msi over the old one, choosing the same scope as for 0.1.4 (for the current user or for all users); data stays in `%LOCALAPPDATA%\ERAVON\`. The plain-text notification file `notify.log` that 0.1.4 left in the data folder is deleted at the first unlock, with nothing for you to do.
+- **Command-line scripts**: drop `--usd` from `wallet-balance`; scripts reading `state` from `settings-cli-path` or `phase` from the update verbs, or telling a refused direct send by `E_UNREACHABLE`, need changing.
+- **Android**: install over 0.1.4 (version code 10501, above 10401; it must be signed with the same key); your data is used as it is. Later versions can be downloaded and installed under **Settings › About**.
 
 ## 3. First run and security
 

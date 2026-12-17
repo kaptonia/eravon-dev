@@ -93,7 +93,7 @@ fn by_house(a: &Asked, step: crate::house::act::Act) -> R<Out> {
         eravon_chain::transport::set_way(eravon_chain::transport::choice_of(p)?);
     }
     if crate::house::shell::Seat::of_store(a.seat) != sh.desk.seat() {
-        sh.settings.role = eravon_vault::vault::role_of(a.seat);
+        seat_here(&mut sh, a)?;
         sh.take_addr();
         crate::house::drive::settle(&mut sh, HEADLESS_MS);
     }
@@ -126,6 +126,13 @@ fn by_house(a: &Asked, step: crate::house::act::Act) -> R<Out> {
         landed(&mut sh, &kinds);
     }
     crate::cli_local::answer(&sh, a, &got)
+}
+
+fn seat_here(sh: &mut Shell, a: &Asked) -> R<()> {
+    let dir = eravon_vault::store::home_at(&a.data, &a.who).map_err(crate::house::store_fault).map_err(down)?.ok_or_else(|| down(crate::fault::Fault::known(crate::fault::Known::NoHome, a.who.clone())))?;
+    crate::action::chain::open_here(sh, &dir.display().to_string()).map_err(down)?;
+    sh.settings.role = eravon_vault::vault::role_of(a.seat);
+    Ok(())
 }
 
 fn reads_the_chain(step: crate::house::action::Action) -> bool {

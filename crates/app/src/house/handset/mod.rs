@@ -499,11 +499,7 @@ impl Hand {
     }
 
     pub fn watch(&mut self, path: &str, key: Option<&[u8]>) -> Result<(), String> {
-        let key = match key {
-            Some(k) => Some(<[u8; 32]>::try_from(k).map_err(|_| format!("the watch key is 32 bytes, not {}", k.len()))?),
-            None => None,
-        };
-        self.shell.watch_set(std::path::Path::new(path), key)
+        crate::house::lookout::set(&mut self.shell, path, key)
     }
 
     pub fn check_pin(&mut self, pin: crate::secret::Secret) -> Result<(), String> {
